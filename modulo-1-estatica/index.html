@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Laboratorio de estática</title>
+<meta name="claude:search" content="Laboratorio 3D interactivo de estática en español, módulo 1 de un curso de mecatrónica. La persona mueve controles y observa vectores, cables, momentos, centro de masa y fricción en casos cotidianos, de proyecto personal y de industria. Incluye preguntas, retos numéricos, misiones y un espacio para explicar cada tema. Escena azul cobalto con flechas de fuerza, parecido a un simulador de física tipo PhET.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="estilo.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head><body>
+<header><h1>Laboratorio de estática</h1><nav id="labs" aria-label="Laboratorios"></nav></header>
+<main>
+<section id="escena" aria-label="Simulación 3D"><div id="etiquetas" aria-hidden="true"></div><p id="carga">Cargando la simulación 3D…</p><p id="aviso" role="status" hidden></p>
+<div id="botones"><button id="reponer" type="button">Reponer</button><button id="centrar" type="button">Centrar vista</button></div></section>
+<section id="panel"><div id="tabs" role="tablist"></div><div id="cuerpo"></div></section>
+</main>
+<script type="module" src="js/app.js"></script>
+</body></html>

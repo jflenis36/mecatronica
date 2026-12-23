@@ -8,7 +8,7 @@ Simuladores 3D interactivos para estudiar mecatrónica desde primeros principios
 
 ## Módulo 1
 
-Cinco laboratorios: vectores, cables en equilibrio, momentos, centro de masa y fricción. Cada uno tiene un caso cotidiano, uno de proyecto personal y uno industrial, con preguntas, retos numéricos, una misión y un espacio para explicar el tema.
+Seis temas: bases, vectores, cables en equilibrio, momentos, centro de masa y fricción. Primero se estudia con lecciones 3D animadas y un glosario; después se practica con laboratorio, preguntas, retos y una explicación propia. Los laboratorios tienen un caso cotidiano, uno de proyecto personal y uno industrial.
 
 ## Uso
 
@@ -24,7 +24,9 @@ Hace falta conexión: Three.js y las fuentes se cargan desde un CDN.
 - `js/fisica.js`: fórmulas puras, sin gráficos. Es lo que cubren las pruebas.
 - `js/labs.js`: parámetros, escena, lecturas y retos de cada laboratorio.
 - `js/escena.js`: cámara, luces, flechas y piezas 3D compartidas.
-- `js/contenido.js`: textos y preguntas.
+- `js/lecciones.js`: pasos animados y glosario de cada tema.
+- `js/pizarra.js`: flechas, líneas, arcos y textos para dibujar esos pasos.
+- `js/contenido.js`: contextos y preguntas.
 - `js/app.js`: interfaz y progreso, guardado en el navegador.
 
 Los modelos son didácticos: no sirven para dimensionar izajes, estructuras ni equipos reales.

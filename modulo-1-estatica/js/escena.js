@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 export { THREE };
 export const COLOR = { a: 0xffd23f, b: 0xff6b57, r: 0xffffff, c: 0x7fe3ff, madera: 0xd9a066, metal: 0xc9d1e6, oscuro: 0x1b2350, goma: 0x20243c, claro: 0xf4f6ff, rojo: 0xe8412f };
+const LUGARES = [[0, 0], [0, -1], [0, 1], [1, 0], [-1, 0], [1, -1], [-1, -1], [1, 1], [-1, 1], [0, -2], [0, 2], [2, 0], [-2, 0], [0, 3]];
 const mats = {};
 export const mat = (c) => (mats[c] ??= new THREE.MeshStandardMaterial({ color: c, roughness: 0.62, metalness: 0.08 }));
 
@@ -27,7 +28,7 @@ export function crearEscena(caja, capa) {
   const grilla = new THREE.GridHelper(40, 40, 0xffffff, 0xffffff);
   grilla.material.transparent = true; grilla.material.opacity = 0.17; grilla.position.y = 0.004; scene.add(grilla);
 
-  let raiz = new THREE.Group(), etiquetas = [], vista = null; scene.add(raiz);
+  let raiz = new THREE.Group(), etiquetas = [], vista = null, vuelo = null; scene.add(raiz);
   const tam = new THREE.Vector2();
   const encuadrar = () => {
     if (!vista) return;
@@ -39,8 +40,11 @@ export function crearEscena(caja, capa) {
   const api = {
     sucio: true,
     get raiz() { return raiz; },
-    vista(v) { vista = v; encuadrar(); api.sucio = true; },
-    centrar: encuadrar,
+    vista(v) { vista = v; vuelo = null; encuadrar(); api.sucio = true; },
+    centrar() { vuelo = null; encuadrar(); },
+    // Mueve la cámara con suavidad hasta otra vista.
+    volar(v) { const p = cam.position.clone(), m = orb.target.clone(); vista = v; encuadrar(); vuelo = { t: 0, p, m, P: cam.position.clone(), M: orb.target.clone() }; cam.position.copy(p); orb.target.copy(m); orb.update(); },
+    avanzar(dt) { if (!vuelo) return false; vuelo.t = Math.min(1, vuelo.t + dt / 1.1); const k = vuelo.t ** 2 * (3 - 2 * vuelo.t); cam.position.lerpVectors(vuelo.p, vuelo.P, k); orb.target.lerpVectors(vuelo.m, vuelo.M, k); orb.update(); if (vuelo.t === 1) vuelo = null; return true; },
     tema() {
       const c = new THREE.Color(getComputedStyle(caja).backgroundColor);
       scene.background = c; scene.fog = new THREE.Fog(c, 22, 60); api.sucio = true;
@@ -79,22 +83,27 @@ export function crearEscena(caja, capa) {
     dibujar() {
       const w = caja.clientWidth, h = caja.clientHeight; if (!w || !h) return;
       render.getSize(tam);
-      if (tam.x !== w || tam.y !== h) { render.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); encuadrar(); }
+      if (tam.x !== w || tam.y !== h) { render.setSize(w, h); cam.aspect = w / h; cam.setViewOffset(w, h, 0, h * 0.07, w, h); /* sube la escena: abajo van los botones */ vuelo = null; encuadrar(); }
       render.render(scene, cam);
       const p = new THREE.Vector3(), usados = [];
       for (const e of etiquetas) {
         if (e.el.hidden) continue;
         e.padre.localToWorld(p.copy(e.pos)).project(cam);
         const mw = e.el.offsetWidth / 2 + 6;
-        const x = Math.min(w - mw, Math.max(mw, ((p.x + 1) / 2) * w));
-        let y = Math.min(h - 16, Math.max(16, ((1 - p.y) / 2) * h));
-        for (const u of usados) if (Math.abs(u.x - x) < u.mw + mw && Math.abs(u.y - y) < 24) y = u.y + (y >= u.y ? 24 : -24);
+        const x0 = ((p.x + 1) / 2) * w, y0 = ((1 - p.y) / 2) * h;
+        // Primer lugar libre alrededor de su punto, sin tapar otra etiqueta ni los botones.
+        let x, y;
+        for (const [dx, dy] of LUGARES) {
+          x = Math.min(w - mw, Math.max(mw, x0 + dx * (mw + 14))); y = Math.min(h - (x + mw > w - 200 ? 72 : 16), Math.max(16, y0 + dy * 25));
+          if (!usados.some((u) => Math.abs(u.x - x) < u.mw + mw - 4 && Math.abs(u.y - y) < 24)) break;
+        }
         usados.push({ x, y, mw });
         e.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
       }
     },
   };
   orb.addEventListener('change', () => (api.sucio = true));
+  orb.addEventListener('start', () => (vuelo = null));
   const ro = new ResizeObserver(() => (api.sucio = true)); ro.observe(caja);
   return api;
 }

@@ -286,4 +286,7 @@ const friccion = {
   mision: { texto: 'Arranca el bloque y ajusta la rampa para que siga bajando a velocidad casi constante, con |a| menor que 0,1 m/s².', ok: (p, r, est) => est?.mueve && Math.abs(friccion.calc(p, r, est.v).a) < 0.1 },
 };
 
-export const LABS = [vectores, cables, momentos, vuelco, friccion];
+// Tema previo: solo lección, preguntas y explicación.
+const bases = { id: 'bases', nombre: 'Bases', solo: true, controles: [], ver: [], rangos: { vida: {}, proyecto: {}, industria: {} } };
+
+export const LABS = [bases, vectores, cables, momentos, vuelco, friccion];

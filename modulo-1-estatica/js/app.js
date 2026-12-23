@@ -2,11 +2,14 @@
 import { LABS, num } from './labs.js';
 import { CONTENIDO } from './contenido.js';
 import { crearEscena } from './escena.js';
+import { crearPizarra } from './pizarra.js';
+import { LECCIONES } from './lecciones.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const CTX = [['vida', 'Vida real'], ['proyecto', 'Proyecto personal'], ['industria', 'Industria']];
-const TABS = [['explora', 'Explora'], ['preguntas', 'Preguntas'], ['reto', 'Retos'], ['explica', 'Explícalo']];
+const TABS = [['aprende', 'Aprende'], ['explora', 'Explora'], ['preguntas', 'Preguntas'], ['reto', 'Retos'], ['explica', 'Explica']];
+const tabs = () => TABS.filter(([k]) => !lab.solo || !['explora', 'reto'].includes(k));
 const LLAVE = 'mecatronica-m1';
 
 // ---- Progreso ----
@@ -17,7 +20,7 @@ const pr = (id) => (prog[id] ??= { preg: {}, fallos: 0, retos: 0, mision: false,
 const listas = (id) => Object.values(pr(id).preg).filter(Boolean).length + (pr(id).retos > 0) + !!pr(id).mision;
 
 // ---- Estado ----
-let lab, ctx = 'vida', tab = 'explora', p, ver = {}, reto = null, inst = null, lectAnt = '';
+let lab, ctx = 'vida', tab = 'aprende', p, ver = {}, reto = null, inst = null, lectAnt = '';
 const r = () => lab.rangos[ctx];
 const cont = () => CONTENIDO[lab.id];
 const activos = () => lab.controles.filter(([k]) => r()[k]);
@@ -25,7 +28,33 @@ const activos = () => lab.controles.filter(([k]) => r()[k]);
 let S = null;
 try { S = crearEscena($('#escena'), $('#etiquetas')); $('#carga').hidden = true; S.tema(); } catch (e) { console.error(e); $('#carga').textContent = 'Este navegador no pudo abrir la vista 3D. Los controles, los cálculos y las preguntas sí funcionan.'; }
 
+// ---- Lección animada ----
+let lec = null; // { i, t, anda, K, lab }
+const pasos = () => LECCIONES[lab.id].pasos;
+function irPaso(i) {
+  const primera = !lec, antes = lec, d = pasos()[i]?.[2] ?? {}; lec = { i, t: 0, anda: i < pasos().length };
+  const e = pr(lab.id); e.paso = i; if (i >= pasos().length) e.leida = true; guarda();
+  $('#aviso').hidden = true; if (i >= pasos().length) { if (primera && S) { S.limpiar(); inst = null; S.sucio = true; } return; }
+  if (S) {
+    S.limpiar(); inst = null;
+    if (d.lab) { ctx = d.lab.ctx; inst = lab.montar(S, ctx, r()); } else lec.K = crearPizarra(S);
+    const v = d.v || lab.vista; primera || !antes ? S.vista(v) : S.volar(v);
+  }
+  cuadro();
+}
+function cuadro() {
+  const d = pasos()[lec.i]?.[2]; if (!d || !S) return;
+  if (d.lab) {
+    const q = Object.fromEntries(activos().map(([k]) => { const v = d.lab.p[k] ?? r()[k][3]; return [k, Array.isArray(v) ? v[0] + (v[1] - v[0]) * lec.t : v]; }));
+    inst.act(q, { ...d.lab.ver, oculto: false });
+  } else lec.K.cuadro(d.dib, lec.t);
+  S.sucio = true; const m = $('#tiempo'); if (m && document.activeElement !== m) m.value = lec.t;
+}
+function repetir() { lec.t = 0; lec.anda = true; inst?.reponer?.(); cuadro(); }
+function pasoA(i) { irPaso(Math.max(0, Math.min(pasos().length, i))); $('#cuerpo').scrollTop = 0; pinta(); $('#sig, #practica')?.focus({ preventScroll: true }); }
+
 function montar() {
+  lec = null; if (lab.solo) return;
   p = Object.fromEntries(activos().map(([k]) => [k, r()[k][3]])); reto = null;
   if (S) { S.limpiar(); inst = lab.montar(S, ctx, r()); S.vista(lab.vista); }
   actuar();
@@ -35,6 +64,7 @@ function actuar() {
   const av = oculto ? '' : lab.aviso?.(p, r()) || ''; $('#aviso').textContent = av; $('#aviso').hidden = !av; lecturas(true);
 }
 function lecturas(forzar) {
+  if (!['explora', 'reto'].includes(tab)) return;
   const d = $('#lecturas'); if (d) {
     const h = reto && !reto.ok ? '' : lab.lecturas(p, r(), inst?.est).map(([a, b, c]) => `<div><dt>${a}</dt><dd class="${c || ''}">${b}</dd></div>`).join('');
     if (forzar || h !== lectAnt) d.innerHTML = lectAnt = h;
@@ -44,8 +74,8 @@ function lecturas(forzar) {
 const MISION_OK = '<b class="ok">Misión cumplida.</b> Ahora explica por qué funcionó.';
 
 // ---- Vistas ----
-const menu = () => { $('#labs').innerHTML = LABS.map((l) => `<button type="button" data-lab="${l.id}" aria-current="${l === lab}">${l.nombre}<small>${listas(l.id)}/6</small></button>`).join(''); };
-const pestanas = () => { $('#tabs').innerHTML = TABS.map(([k, n]) => `<button type="button" role="tab" id="tab-${k}" data-tab="${k}" aria-selected="${k === tab}">${n}</button>`).join(''); };
+const menu = () => { $('#labs').innerHTML = LABS.map((l) => `<button type="button" data-lab="${l.id}" aria-current="${l === lab}">${l.nombre}<small>${listas(l.id)}/${l.solo ? 4 : 6}</small></button>`).join(''); };
+const pestanas = () => { $('#tabs').innerHTML = tabs().map(([k, n]) => `<button type="button" role="tab" id="tab-${k}" data-tab="${k}" aria-selected="${k === tab}">${n}</button>`).join(''); };
 const uni = (k, u) => u ?? (/^F/.test(k) || /^m/.test(k) ? r().u : '');
 const valor = (k, u) => { const paso = r()[k][2], d = (String(paso).split('.')[1] || '').length, t = uni(k, u); return num(p[k], d) + (t === '°' ? '°' : t ? ' ' + t : ''); };
 const controles = () => `<fieldset ${reto && !reto.ok ? 'disabled' : ''}>${activos().map(([k, n, u]) => { const [a, b, s] = r()[k]; return `<div class="ctl"><label for="c-${k}">${n}</label><output id="o-${k}" for="c-${k}">${valor(k, u)}</output><input type="range" id="c-${k}" data-k="${k}" min="${a}" max="${b}" step="${s}" value="${p[k]}"></div>`; }).join('')}${lab.materiales ? `<div class="chips">${lab.materiales.map(([n], i) => `<button type="button" data-mat="${i}">${n}</button>`).join('')}</div><p class="nota">Coeficientes orientativos: cambian con el acabado, la humedad y la suciedad.</p>` : ''}</fieldset>`;
@@ -53,6 +83,13 @@ const interruptores = () => `<div class="chips">${lab.ver.map(([k, n]) => `<butt
 const segmento = () => `<div class="seg">${CTX.map(([k, n]) => `<button type="button" data-ctx="${k}" aria-pressed="${k === ctx}">${n}</button>`).join('')}</div>`;
 
 const VISTAS = {
+  aprende() {
+    const n = pasos().length, i = lec.i, sig = LABS[LABS.indexOf(lab) + 1];
+    const nav = `<div class="nav"><button type="button" id="ant" ${i ? '' : 'disabled'}>Atrás</button><label class="ir">Paso <select id="indice">${[...pasos().map(([t]) => t), 'Glosario'].map((t, j) => `<option value="${j}" ${j === i ? 'selected' : ''}>${j + 1}. ${t}</option>`).join('')}</select></label>${i < n ? '<button type="button" id="sig" class="fuerte">Siguiente</button>' : ''}</div>`;
+    if (i >= n) return `${nav}<h2 class="paso">Glosario</h2><dl class="glo">${LECCIONES[lab.id].glosario.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><p>Terminaste la teoría de este tema. Vuelve a cualquier paso cuando quieras.</p><div class="fila"><button type="button" class="fuerte" id="practica" data-tab="${lab.solo ? 'preguntas' : 'explora'}">${lab.solo ? 'Ir a las preguntas' : 'Explorar el laboratorio'}</button>${lab.solo ? `<button type="button" data-lab="${sig.id}">Seguir con ${sig.nombre}</button>` : ''}</div>`;
+    const [t, x, d] = pasos()[i];
+    return `${nav}<h2 class="paso">${t}</h2><p>${x}</p><label class="mueve" for="tiempo">${d.mueve || 'Mueve la animación'}<input type="range" id="tiempo" min="0" max="1" step="0.005" value="${lec.t}"></label>${d.f ? `<div class="formulas">${d.f.map((f) => `<span>${f}</span>`).join('')}</div>` : ''}${d.c ? `<ol class="cuentas">${d.c.map((f) => `<li>${f}</li>`).join('')}</ol>` : ''}${d.ojo ? `<p class="nt"><b class="mal">Cuidado.</b> ${d.ojo}</p>` : ''}${d.uso ? `<p class="nt"><b class="ok">Para qué sirve.</b> ${d.uso}</p>` : ''}`;
+  },
   explora() {
     const c = cont(), [t, d] = c.ctx[ctx];
     return `${segmento()}${controles()}${interruptores()}<dl id="lecturas"></dl><h2>${t}</h2><p>${d}</p><h2>La idea</h2><p>${c.idea}</p><div class="formulas">${c.formulas.map((f) => `<span>${f}</span>`).join('')}</div><p class="prueba"><b>Prueba esto.</b> ${c.prueba}</p>`;
@@ -73,7 +110,8 @@ const VISTAS = {
   },
 };
 function pinta() { pestanas(); $('#cuerpo').innerHTML = VISTAS[tab](); lecturas(true); }
-function abrir(id) { lab = LABS.find((l) => l.id === id) || LABS[0]; ver = {}; montar(); menu(); $('#cuerpo').scrollTop = 0; pinta(); $('#labs [aria-current=true]').scrollIntoView({ inline: 'center', block: 'nearest' }); }
+function entrar() { if (tab === 'aprende') { reto = null; lec = null; irPaso(Math.min(pr(lab.id).paso || 0, pasos().length)); } else montar(); $('#reponer').textContent = tab === 'aprende' ? 'Repetir' : 'Reponer'; $('#reponer').hidden = !!lab.solo && tab !== 'aprende'; }
+function abrir(id) { lab = LABS.find((l) => l.id === id) || LABS[0]; ver = {}; tab = 'aprende'; entrar(); menu(); $('#cuerpo').scrollTop = 0; pinta(); $('#labs [aria-current=true]').scrollIntoView({ inline: 'center', block: 'nearest' }); }
 
 // ---- Acciones ----
 // Se descartan los casos donde un razonamiento equivocado daría casi el valor correcto.
@@ -93,7 +131,7 @@ function responder(b) {
   else { b.classList.add('no'); b.disabled = true; pr(lab.id).fallos++; guarda(); res.innerHTML = `<b class="mal">No.</b> ${pista}`; }
 }
 async function copiar() {
-  const e = pr(lab.id), t = `Módulo 1 · ${lab.nombre}\nPreguntas: ${Object.values(e.preg).filter(Boolean).length}/4. Casos calculados: ${e.retos}. Misión: ${e.mision ? 'cumplida' : 'pendiente'}. Intentos fallidos: ${e.fallos}.\n\n${cont().feynman}\n${e.texto || '(sin explicación todavía)'}`;
+  const e = pr(lab.id), t = `Módulo 1 · ${lab.nombre}\nLección: ${e.leida ? 'completa' : 'en curso'}. Preguntas: ${Object.values(e.preg).filter(Boolean).length}/4. Casos calculados: ${e.retos}. Misión: ${e.mision ? 'cumplida' : 'pendiente'}. Intentos fallidos: ${e.fallos}.\n\n${cont().feynman}\n${e.texto || '(sin explicación todavía)'}`;
   try { await navigator.clipboard.writeText(t); $('#r-copia').textContent = 'Copiado. Pégalo en el hilo.'; } catch { $('#texto').select(); $('#r-copia').textContent = 'No pude copiar. El texto quedó seleccionado: cópialo a mano.'; }
 }
 function salir() { reto = null; inst?.reponer?.(); actuar(); pinta(); }
@@ -101,20 +139,24 @@ function salir() { reto = null; inst?.reponer?.(); actuar(); pinta(); }
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.lab) { if (location.hash === '#' + d.lab) abrir(d.lab); else location.hash = d.lab; }
-  else if (d.tab) { const habia = reto; tab = d.tab; if (habia && tab !== 'reto') { reto = null; actuar(); } $('#cuerpo').scrollTop = 0; pinta(); $('#tab-' + tab).focus(); }
+  else if (d.tab) { const antes = tab; tab = d.tab; if (antes === 'aprende' || tab === 'aprende') { if (antes !== tab) entrar(); } else if (reto && tab !== 'reto') { reto = null; actuar(); } $('#cuerpo').scrollTop = 0; pinta(); $('#tab-' + tab).focus(); }
   else if (d.ctx) { ctx = d.ctx; montar(); pinta(); $(`[data-ctx=${ctx}]`).focus(); }
   else if (d.ver) { ver[d.ver] = !ver[d.ver]; b.setAttribute('aria-pressed', ver[d.ver]); actuar(); }
   else if (d.mat) { [, p.us, p.uk] = lab.materiales[d.mat]; sincroniza(); actuar(); }
   else if (d.op) responder(b);
+  else if (b.id === 'sig') pasoA(lec.i + 1);
+  else if (b.id === 'ant') pasoA(lec.i - 1);
   else if (b.id === 'otro') nuevoReto();
   else if (b.id === 'salir') salir();
   else if (b.id === 'copiar') copiar();
   else if (b.id === 'centrar') { S?.centrar(); }
-  else if (b.id === 'reponer') { if (reto) return; if (inst?.reponer) inst.reponer(); else { p = Object.fromEntries(activos().map(([k]) => [k, r()[k][3]])); sincroniza(); } actuar(); }
+  else if (b.id === 'reponer') { if (tab === 'aprende') { if (lec.i < pasos().length) repetir(); return; } if (reto) return; if (inst?.reponer) inst.reponer(); else { p = Object.fromEntries(activos().map(([k]) => [k, r()[k][3]])); sincroniza(); } actuar(); }
 });
 function sincroniza() { for (const [k, , u] of activos()) { const i = $('#c-' + k); if (i) { i.value = p[k]; $('#o-' + k).textContent = valor(k, u); } } }
 document.addEventListener('input', (ev) => {
   const e = ev.target;
+  if (e.id === 'tiempo') { lec.anda = false; lec.t = +e.value; cuadro(); return; }
+  if (e.id === 'indice') { pasoA(+e.value); $('#indice').focus({ preventScroll: true }); return; }
   if (e.id === 'texto') { pr(lab.id).texto = e.value; guarda(); return; }
   const k = e.dataset.k; if (!k) return; p[k] = +e.value;
   if (k === 'uk' && p.uk > p.us) p.us = p.uk; if (k === 'us' && p.us < p.uk) p.uk = p.us; // μk nunca supera a μs
@@ -129,7 +171,9 @@ if (S) {
   const paso = (t) => {
     const dt = Math.min(0.05, (t - antes) / 1000); antes = t; let mov = false;
     // Con movimiento reducido, los cambios de postura saltan al final; solo el deslizamiento conserva su tiempo real.
-    if (quieto.matches && !inst.est) { for (let i = 0; i < 400 && inst.tick?.(0.05); i++) mov = true; } else mov = !!inst?.tick?.(dt);
+    if (quieto.matches && inst && !inst.est) { for (let i = 0; i < 400 && inst.tick?.(0.05); i++) mov = true; } else mov = !!inst?.tick?.(dt);
+    if (S.avanzar(quieto.matches ? 9 : dt)) mov = true;
+    if (lec?.anda) { lec.t = quieto.matches ? 1 : Math.min(1, lec.t + dt / 4.5); if (lec.t === 1) lec.anda = false; cuadro(); mov = true; }
     if (mov) lecturas(); if (mov || S.sucio) { S.sucio = false; S.dibujar(); } requestAnimationFrame(paso);
   };
   abrir(location.hash.slice(1)); requestAnimationFrame(paso);

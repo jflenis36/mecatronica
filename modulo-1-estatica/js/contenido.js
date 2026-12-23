@@ -1,5 +1,14 @@
 // Textos y preguntas. En cada pregunta: [enunciado, opciones, índice correcto, por qué, pista si falla].
 export const CONTENIDO = {
+  bases: {
+    preguntas: [
+      ['Una pieza de 2 kg cuelga de un hilo. ¿Qué fuerza hace la gravedad sobre ella?', ['2 N', '19,6 N', '2 kg'], 1, 'W = m·g = 2 × 9,81. La masa va en kg y la fuerza en N.', '¿Qué fórmula convierte masa en peso?'],
+      ['Una barra de 2 m está inclinada 60° respecto al piso. ¿Cuánto mide su sombra vista desde arriba?', ['1 m', '1,73 m', '2 m'], 0, 'La sombra en el piso usa el coseno: 2 × cos 60° = 1 m.', '¿El piso es el lado pegado al ángulo o el opuesto?'],
+      ['Empujas una pared con 50 N y no se mueve. ¿Qué fuerza te hace la pared?', ['Cero', '50 N hacia ti', 'Depende de su masa'], 1, 'Acción y reacción: misma magnitud, sentido contrario y sobre otro cuerpo.', 'Repasa la tercera ley: las fuerzas vienen en parejas.'],
+      ['¿Cuál de estos cuerpos NO está en equilibrio?', ['Un ascensor que sube a velocidad constante', 'Un libro en reposo', 'Un auto que frena'], 2, 'Frenar es acelerar en contra: la velocidad cambia, así que sobra una fuerza neta.', '¿En cuál cambia la velocidad?'],
+    ],
+    feynman: '¿Por qué no hace falta una fuerza para que algo siga moviéndose, si en la vida diaria todo termina frenando?',
+  },
   vectores: {
     idea: 'Dos personas tiran de una caja. No basta con saber cuánto tira cada una: importa hacia dónde. Una cantidad con magnitud y dirección es un vector.',
     formulas: ['Fx = F·cos θ', 'Fy = F·sen θ', 'R = √(ΣFx² + ΣFy²)'],

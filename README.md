@@ -9,21 +9,37 @@ Plataforma 3D para estudiar mecatrónica desde primeros principios. Todo corre e
 
 ## Manual
 
-Disponible: módulo 1, capítulo 1 (Bases y Vectores 2D/3D), con 8 temas y un banco de 3 preguntas y 3 retos.
+En línea: <https://jflenis36.github.io/mecatronica/>
+
+| Módulo | Capítulos |
+| --- | --- |
+| 1. Estática | Vectores · Equilibrio de partículas · Momentos y apoyos · Centro de masa · Fricción |
+| 2. Resistencia de materiales | 4 capítulos |
+| 3. Máquinas | 4 capítulos |
+| 4. CAD, simulación e impresión 3D | 4 capítulos |
+| 5. Electricidad y electrónica | 4 capítulos |
+| 6. Actuadores y potencia | 3 capítulos |
+| 7. Sensores y control | 3 capítulos |
+| 8. Automatización industrial | 3 capítulos |
+
+Cada capítulo trae teoría por pasos, glosario, 3 preguntas, 3 retos con datos al azar y una explicación propia. Cada paso, pregunta y reto dibuja su propia escena.
 
 - `motor/libro.js`: índice, reparto del texto en hojas, pasos, solapas, banco de pruebas y progreso (`localStorage`).
 - `motor/taller.js`: mesa, libro, lámpara, cámara y etiquetas. La página izquierda es HTML colocado en el plano de la hoja 3D.
-- `motor/piezas.js`: pórtico, carro, riel, ancla y demás piezas.
-- `motor/pizarra.js`: flechas, cables, arcos y textos para dibujar cada paso.
-- `motor/glosario.js`: términos con definición, analogía y dibujo.
-- `cartuchos/indice.js`: los 8 módulos y sus capítulos.
+- `motor/pizarra.js`: flechas, cables, arcos, curvas, mallas, celdas y textos para dibujar cada paso.
+- `motor/figuras.js`: piezas compartidas, como engranajes, componentes electrónicos, gráficas, PLC y escaleras Ladder.
+- `motor/piezas.js`: pórtico, carro, riel, ancla y demás piezas del módulo 1.
+- `motor/util.js`: vistas de cámara, interpolación, formato de números y evaluación de retos.
+- `motor/glosario.js`: términos que comparten varios capítulos.
+- `cartuchos/`: un archivo por capítulo, con su glosario propio. `indice.js` los registra.
 
 ### Agregar un capítulo
 
-1. Copia `cartuchos/modulo1_tema1.js` y cambia `id`, `temas`, `preguntas`, `retos` y `feynman`. Cada reto lleva `generar` y `evaluar`.
-2. Regístralo en `cartuchos/indice.js`.
-3. Añade a `motor/glosario.js` los términos nuevos. En el texto se enlazan con `[[texto|clave]]`.
-4. Ejecuta `npm test`.
+1. Copia un cartucho y cambia `id`, `glosario`, `temas`, `preguntas`, `retos` y `feynman`.
+2. Cada paso lleva `dib(K, t)`, con `t` de 0 a 1. Cada pregunta lleva `esc.dib(K, t, ok)`.
+3. Cada reto lleva `generar`, `evaluar` y `dib(K, t, d, v, r)`. Si tiene respuesta única, añade `resolver`; si no, `ejemplo`.
+4. En el texto, los términos se enlazan con `[[texto|clave]]`.
+5. Regístralo en `cartuchos/indice.js` y ejecuta `npm test`.
 
 ## Laboratorio de estática
 

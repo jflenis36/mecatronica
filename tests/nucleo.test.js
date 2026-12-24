@@ -71,3 +71,10 @@ test('buscador: sin tildes, por título antes que por texto', () => {
 test('texto: escapa HTML y arma tablas, avisos y código', () => {
   const h = rico('## Uno\n<script>alert(1)</script> **b**\n\n|a|b|\n|-|-|\n|1|2|\n\n!ojo cuidado\n\n:::c\nint x; // hola\n:::'); assert.ok(!h.includes('<script>')); assert.match(h, /<table>/); assert.match(h, /nota ojo/); assert.match(h, /<pre class="cod"/); assert.deepEqual(apartados('## A\nx\n## B\ny').map((a) => a.t), ['A', 'B']); assert.equal(plano('**hola** [[mundo|x]]'), 'hola mundo'); assert.equal(sinTildes('Ángulo'), 'angulo');
 });
+
+test('el libro 3D y la academia comparten un solo almacén sin pisarse', () => {
+  const s = caja(), academia = new Almacen(s), libro = new Almacen(s), prog = libro.d.libro;
+  academia.d.lec['mat-algebra'] = { quiz: { mejor: 1 } }; academia.d.t = 1; academia.guarda(); // la academia guarda mientras el libro está abierto
+  prog.caps.m1c1 = { temas: { unidades: true } }; prog.total.m1c1 = 14; libro.d.t = 0; libro.refresca(); libro.d.libro = prog; libro.guarda();
+  const d = new Almacen(s).d; assert.ok(d.lec['mat-algebra'], 'el libro no borra lo de la academia'); assert.equal(d.libro.total.m1c1, 14); assert.ok(d.libro.caps.m1c1.temas.unidades);
+});

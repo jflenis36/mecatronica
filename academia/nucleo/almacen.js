@@ -2,7 +2,7 @@
 // No toca la página. Recibe el almacenamiento (localStorage o uno de prueba) para poder comprobarse.
 export const VERSION = 2, LLAVE = 'academia-mecatronica', RESPALDO = LLAVE + '-respaldo', DANADO = LLAVE + '-danado', LIBRO_V1 = 'manual-mecatronica-v1';
 const HISTORIAL = 500;
-export const vacio = () => ({ v: VERSION, creado: new Date().toISOString(), lec: {}, libro: { caps: {}, total: 0 }, labs: {}, repaso: {}, proy: {}, notas: {}, hist: [], pref: { tema: 'auto', letra: 1, calidad: 'auto' }, ultima: null });
+export const vacio = () => ({ v: VERSION, creado: new Date().toISOString(), lec: {}, libro: { caps: {}, total: {} }, labs: {}, repaso: {}, proy: {}, notas: {}, hist: [], pref: { tema: 'auto', letra: 1, calidad: 'auto' }, ultima: null });
 // Cada migración lleva los datos de la versión n a la n + 1 sin perder campos.
 // La versión 1 es la del manual 3D original: { caps, total, ultima } sin número de versión, en su propia llave.
 export const MIGRA = {
@@ -16,7 +16,7 @@ export function normaliza(d) {
   if (d.v > VERSION) throw new Error(`El progreso es de una versión más nueva (${d.v}) que esta aplicación (${VERSION}). Actualiza la página.`);
   while (d.v < VERSION) { const m = MIGRA[d.v]; if (!m) throw new Error(`No sé migrar la versión ${d.v}.`); d = m(d); }
   const b = vacio(), r = { ...b, ...d }; for (const k of ['lec', 'labs', 'repaso', 'proy', 'notas', 'libro', 'pref']) r[k] = esObj(d[k]) ? { ...b[k], ...d[k] } : b[k];
-  r.hist = Array.isArray(d.hist) ? d.hist.filter((h) => Array.isArray(h) && h.length >= 3).slice(-HISTORIAL) : []; if (!esObj(r.libro.caps)) r.libro.caps = {};
+  r.hist = Array.isArray(d.hist) ? d.hist.filter((h) => Array.isArray(h) && h.length >= 3).slice(-HISTORIAL) : []; for (const k of ['caps', 'total']) if (!esObj(r.libro[k])) r.libro[k] = {};
   for (const [id, l] of Object.entries(r.lec)) if (!esObj(l)) delete r.lec[id]; return r;
 }
 export class Almacen {
@@ -53,5 +53,5 @@ export function fusiona(a, b) {
   const limpio = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== Infinity && !(esObj(v) && !Object.keys(v).length)));
   const lec = une(a.lec, b.lec, (x, y) => limpio({ ...x, ...y, ini: Math.min(x.ini ?? Infinity, y.ini ?? Infinity), dom: Math.min(x.dom || Infinity, y.dom || Infinity), leido: { ...x.leido, ...y.leido }, ej: une(x.ej, y.ej, mejorItem), quiz: (y.quiz?.mejor ?? 0) > (x.quiz?.mejor ?? 0) ? y.quiz : x.quiz ?? y.quiz, falla: mejorItem(x.falla, y.falla), expl: (y.expl?.txt?.length ?? 0) > (x.expl?.txt?.length ?? 0) ? y.expl : x.expl ?? y.expl }));
   const bool = (x, y) => ({ ...x, ...y }), caps = une(a.libro.caps, b.libro.caps, (x, y) => ({ ...x, ...y, temas: bool(x.temas, y.temas), preg: bool(x.preg, y.preg), retos: bool(x.retos, y.retos), feyn: texto(x.feyn, y.feyn), fallos: Math.max(x.fallos ?? 0, y.fallos ?? 0) }));
-  const h = new Map([...a.hist, ...b.hist].map((x) => [x.join('|'), x])); return { ...a, ...b, pref: a.pref, creado: a.creado < b.creado ? a.creado : b.creado, lec, libro: { ...b.libro, ...a.libro, caps }, notas: une(a.notas, b.notas, texto), labs: une(a.labs, b.labs, (x, y) => ({ ...ultimo(x, y), retos: { ...x.retos, ...y.retos } })), repaso: une(a.repaso, b.repaso, ultimo), proy: une(a.proy, b.proy, (x, y) => ({ ...x, ...y, hitos: { ...x.hitos, ...y.hitos }, notas: { ...x.notas, ...y.notas } })), hist: [...h.values()].sort((x, y) => x[0] - y[0]).slice(-HISTORIAL) };
+  const h = new Map([...a.hist, ...b.hist].map((x) => [x.join('|'), x])); return { ...a, ...b, pref: a.pref, creado: a.creado < b.creado ? a.creado : b.creado, lec, libro: { ...b.libro, ...a.libro, caps, total: { ...b.libro.total, ...a.libro.total } }, notas: une(a.notas, b.notas, texto), labs: une(a.labs, b.labs, (x, y) => ({ ...ultimo(x, y), retos: { ...x.retos, ...y.retos } })), repaso: une(a.repaso, b.repaso, ultimo), proy: une(a.proy, b.proy, (x, y) => ({ ...x, ...y, hitos: { ...x.hitos, ...y.hitos }, notas: { ...x.notas, ...y.notas } })), hist: [...h.values()].sort((x, y) => x[0] - y[0]).slice(-HISTORIAL) };
 }

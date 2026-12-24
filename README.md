@@ -11,8 +11,8 @@ Plataforma 3D para estudiar mecatrónica desde primeros principios. Todo corre e
 
 Disponible: módulo 1, capítulo 1 (Bases y Vectores 2D/3D), con 8 temas y un banco de 3 preguntas y 3 retos.
 
-- `motor/libro.js`: índice, páginas, pasos, solapas, banco de pruebas y progreso (`localStorage`).
-- `motor/taller.js`: mesa, libro, lámpara, cámara y etiquetas.
+- `motor/libro.js`: índice, reparto del texto en hojas, pasos, solapas, banco de pruebas y progreso (`localStorage`).
+- `motor/taller.js`: mesa, libro, lámpara, cámara y etiquetas. La página izquierda es HTML colocado en el plano de la hoja 3D.
 - `motor/piezas.js`: pórtico, carro, riel, ancla y demás piezas.
 - `motor/pizarra.js`: flechas, cables, arcos y textos para dibujar cada paso.
 - `motor/glosario.js`: términos con definición, analogía y dibujo.

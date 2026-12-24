@@ -1,6 +1,7 @@
 // Taller 3D: mesa, lámpara, libro físico, cámara, flechas y etiquetas. No sabe nada del contenido.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 export { THREE };
 
@@ -25,14 +26,19 @@ function portada(x, w, h) {
   x.fillRect(w / 2 - 90, 530, 180, 4); f(42); x.fillText('Treinta días de taller', w / 2, 1240);
 }
 
-export function crearTaller(caja, capa) {
-  const render = new THREE.WebGLRenderer({ antialias: true });
+// La página de lectura es HTML real puesto en el plano de la hoja izquierda. Se dibuja detrás del lienzo 3D,
+// que deja un hueco en ese sitio: así las piezas y las hojas que pasan la tapan como en un libro.
+export function crearTaller(caja, capa, plano) {
+  const render = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   render.setPixelRatio(Math.min(devicePixelRatio, 2)); render.shadowMap.enabled = true; render.shadowMap.type = THREE.PCFSoftShadowMap;
   render.toneMapping = THREE.NeutralToneMapping; render.toneMappingExposure = 1; caja.prepend(render.domElement);
-  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x1a110b); scene.fog = new THREE.Fog(0x1a110b, 26, 62);
+  const papel = new CSS3DRenderer(), escPapel = new THREE.Scene(); papel.domElement.id = 'papel'; caja.prepend(papel.domElement);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x1a110b); scene.fog = new THREE.Fog(0x1a110b, 44, 95);
   const pm = new THREE.PMREMGenerator(render); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.6;
-  const cam = new THREE.PerspectiveCamera(36, 1, 0.1, 160), orb = new OrbitControls(cam, render.domElement);
-  Object.assign(orb, { maxPolarAngle: 1.5, minDistance: 4, maxDistance: 40, enablePan: false, enableDamping: false });
+  const cam = new THREE.PerspectiveCamera(24, 1, 0.5, 200), orb = new OrbitControls(cam, caja);
+  Object.assign(orb, { maxPolarAngle: 1.5, minDistance: 2, maxDistance: 90, zoomToCursor: true, enableDamping: false });
+  // Tocar un botón o un campo no debe girar la cámara.
+  caja.addEventListener('pointerdown', (ev) => { if (ev.target.closest('button,input,select,textarea,a,label,#mando')) ev.stopImmediatePropagation(); }, true);
   const foco = new THREE.SpotLight(0xffeedd, 1050, 70, 0.62, 0.55, 2); foco.position.set(-9, 19, -5); foco.target.position.set(0, 0, 0); foco.castShadow = true; foco.shadow.mapSize.set(2048, 2048); foco.shadow.bias = -0.0004; foco.shadow.normalBias = 0.03; foco.shadow.camera.near = 6; foco.shadow.camera.far = 45;
   const relleno = new THREE.DirectionalLight(0xffeedd, 0.75); relleno.position.set(6, 8, 12);
   scene.add(foco, foco.target, relleno);
@@ -75,6 +81,8 @@ export function crearTaller(caja, capa) {
   const bDer = pz.caja(libro, 'papel', [W - 0.25, hP, D - 0.35], [(W - 0.25) / 2, 0.12 + hP / 2, 0]); bDer.material = [mCanto, mCanto, mDer, M.papel, mCanto, mCanto];
   const pivM = pz.grupo(libro, [0, SUP, 0]), mazo = pz.caja(pivM, 'papel', [W - 0.25, hP, D - 0.35], [(W - 0.25) / 2, hP / 2, 0]);
   { const uv = mazo.geometry.attributes.uv, i0 = 12; for (let i = i0; i < i0 + 4; i++) uv.setXY(i, 1 - uv.getX(i), 1 - uv.getY(i)); uv.needsUpdate = true; mazo.material = [mCanto, mCanto, mHoja(nuevaHoja()), mIzq, mCanto, mCanto]; }
+  const HX = W - 0.25, HZ = D - 0.35, hoja3 = new CSS3DObject(plano), hueco = new THREE.Mesh(new THREE.PlaneGeometry(HX, HZ), new THREE.MeshBasicMaterial({ color: 0, opacity: 0, transparent: true, blending: THREE.NoBlending, toneMapped: false }));
+  for (const q of [hoja3, hueco]) { q.position.set(-HX / 2, SUP + 0.004, 0); q.rotation.x = -Math.PI / 2; q.visible = false; } escPapel.add(hoja3); scene.add(hueco);
   const pivT = pz.grupo(libro, [0, 1.08, 0]), mPort = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0.12, color: 0xffffff });
   const tapa = pz.caja(pivT, 'petroleo', [W, 0.12, D], [W / 2, 0, 0]); tapa.material = [M.petroleo, M.petroleo, mPort, M.petroleo, M.petroleo, M.petroleo];
   const lomo = pz.caja(libro, 'petroleo', [0.12, 1.08, D], [-0.05, 0.57, 0]);
@@ -88,15 +96,38 @@ export function crearTaller(caja, capa) {
   // ---- Tiempo ----
   const quieto = matchMedia('(prefers-reduced-motion: reduce)'); let tareas = [];
   const anima = (dur, fn) => new Promise((ok) => { if (quieto.matches) { fn(1); api.sucio = true; ok(); } else tareas.push({ t: 0, dur, fn, ok }); });
-  let raiz = pz.grupo(scene, [0, SUP + 0.02, 0]), etiquetas = [], vista = null, vuelo = null; const v3 = new THREE.Vector3();
-  const encuadrar = () => { if (!vista) return; const k = Math.max(1, (vista.ancho ?? 1.3) / cam.aspect); orb.target.set(...vista.mira); cam.position.set(...vista.desde).sub(orb.target).multiplyScalar(k).add(orb.target); orb.update(); };
+  // La maqueta vive en la página derecha, a escala.
+  const ESC = 0.64, CX = HX / 2, CZ = 0.8; let giro = 0, echada = 0;
+  const nuevaRaiz = () => { const g = pz.grupo(scene, [CX, SUP + 0.02, CZ]); g.scale.setScalar(ESC); g.rotation.set(-echada * Math.PI / 2, giro, 0); return g; };
+  let raiz = nuevaRaiz(), etiquetas = [], vista = null, vuelo = null; const v3 = new THREE.Vector3();
+  // Las vistas de los cartuchos se midieron con un lente de 36°. Este, más largo, deforma menos el texto.
+  const LENTE = Math.tan(Math.PI / 10) / Math.tan(Math.PI / 15);
+  const encuadrar = () => { if (!vista) return; const v = typeof vista === 'function' ? vista() : vista, k = LENTE * Math.max(1, (v.ancho ?? 1.3) / cam.aspect); orb.target.set(...v.mira); cam.position.set(...v.desde).sub(orb.target).multiplyScalar(v.exacta ? 1 : k).add(orb.target); orb.update(); };
+  const estrecho = () => caja.clientWidth < 700 && caja.clientHeight > caja.clientWidth;
+  // Acerca la cámara hasta que los puntos dados llenen la pantalla, dejando los márgenes en píxeles.
+  function ajusta(dir, pts, [iz, de, ar, ab]) {
+    const w = caja.clientWidth || 1, h = caja.clientHeight || 1, q = new THREE.PerspectiveCamera(cam.fov, w / h, 0.1, 200), T = new THREE.Vector3(), d = new THREE.Vector3(...dir).normalize(), der = new THREE.Vector3(), arr = new THREE.Vector3(), tan = Math.tan((cam.fov * Math.PI) / 360); let L = 20;
+    pts.forEach((p) => T.add(p)); T.divideScalar(pts.length);
+    const x0 = -1 + (2 * iz) / w, x1 = 1 - (2 * de) / w, y0 = -1 + (2 * ab) / h, y1 = 1 - (2 * ar) / h;
+    for (let i = 0; i < 24; i++) { q.position.copy(T).addScaledVector(d, L); q.lookAt(T); q.updateMatrixWorld(); const P = pts.map((p) => p.clone().project(q)), X = P.map((p) => p.x), Y = P.map((p) => p.y), a = Math.min(...X), b = Math.max(...X), c = Math.min(...Y), e = Math.max(...Y); der.setFromMatrixColumn(q.matrixWorld, 0); arr.setFromMatrixColumn(q.matrixWorld, 1); T.addScaledVector(der, ((a + b - x0 - x1) / 2) * tan * L * q.aspect).addScaledVector(arr, ((c + e - y0 - y1) / 2) * tan * L); L *= Math.max((b - a) / (x1 - x0), (e - c) / (y1 - y0)); }
+    return { mira: T.toArray(), desde: T.clone().addScaledVector(d, L).toArray(), exacta: true };
+  }
+  const P3 = (x, y, z) => new THREE.Vector3(x, y, z), esq = (x) => [P3(x, SUP, -HZ / 2), P3(x, SUP, HZ / 2)];
+  const lectura = () => (estrecho() ? ajusta([0, 1, 0.12], [...esq(-HX), ...esq(0)], [5, 5, 8, 66]) : ajusta([0, 0.87, 0.5], [...esq(-HX), ...esq(HX), P3(HX * 0.75, SUP + 2.2, -1.5)], [12, 12, 8, 14]));
+  const maqueta = (v) => { const f = ([x, y, z]) => [CX + x * ESC, SUP + (y - 1.1) * ESC, CZ + z * ESC]; return { ...v, mira: f(v.mira), desde: f(v.desde) }; };
   const LUGARES = [[0, 0], [0, -1], [0, 1], [1, 0], [-1, 0], [1, -1], [-1, -1], [1, 1], [-1, 1], [0, -2], [0, 2], [2, 0], [-2, 0]];
   const mFl = {};
   const api = {
-    sucio: true, abierto: false, pz, quieto, get raiz() { return raiz; }, anima, dom: render.domElement,
+    sucio: true, abierto: false, pz, quieto, get raiz() { return raiz; }, anima, dom: caja, estrecho, lectura, maqueta, tieneVista: () => !!vista,
+    // En la vista de lectura la cámara no se mueve: la maqueta gira sobre la hoja hasta mostrar el lado que pide el paso.
+    // Con "plana", un dibujo vertical se acuesta en la página como una lámina impresa.
+    girar(v, dur = 0.7) { let a = 0; const e0 = echada, e1 = v?.plana ? 1 : 0; if (v && !e1) { const x = v.desde[0] - v.mira[0], z = v.desde[2] - v.mira[2]; a = -Math.atan2(x, z); if (Math.abs(a) < 0.25 || v.desde[1] - v.mira[1] > Math.hypot(x, z)) a = 0; } const de = giro; const pon = (t) => { giro = de + (a - de) * suave(t); echada = e0 + (e1 - e0) * suave(t); raiz.rotation.set(-echada * Math.PI / 2, giro, 0); }; if (dur && (de !== a || e0 !== e1)) anima(dur, pon); else pon(1); api.sucio = true; },
+    mostrarPagina(ver) { hoja3.visible = hueco.visible = ver; api.sucio = true; },
+    // Tamaño de la página en píxeles de lectura: el texto queda cerca de su tamaño real en pantalla.
+    medirPagina() { const v = lectura(), w = caja.clientWidth, h = caja.clientHeight, q = new THREE.PerspectiveCamera(cam.fov, w / h || 1, 0.1, 200); q.position.set(...v.desde); q.lookAt(...v.mira); q.updateMatrixWorld(); const px = ((P3(0, SUP, 0).project(q).x - P3(-HX, SUP, 0).project(q).x) / 2) * w, a = Math.round(Math.min(560, Math.max(376, px))); hoja3.scale.setScalar(HX / (a * 2)); api.sucio = true; return { ancho: a, alto: Math.round((a * HZ) / HX) }; },
     vista(v) { vista = v; vuelo = null; encuadrar(); api.sucio = true; }, centrar() { vuelo = null; encuadrar(); },
     volar(v, dur = 1.2) { if (quieto.matches || !vista) return api.vista(v); const p = cam.position.clone(), m = orb.target.clone(); vista = v; encuadrar(); vuelo = { t: 0, dur, p, m, P: cam.position.clone(), M: orb.target.clone() }; cam.position.copy(p); orb.target.copy(m); },
-    limpiar() { raiz.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); scene.remove(raiz); raiz = pz.grupo(scene, [0, SUP + 0.02, 0]); capa.replaceChildren(); etiquetas = []; api.sucio = true; },
+    limpiar() { raiz.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); scene.remove(raiz); raiz = nuevaRaiz(); capa.replaceChildren(); etiquetas = []; api.sucio = true; },
     etiqueta(clase = '') { const el = document.createElement('span'); el.className = clase; capa.append(el); const e = { el, pos: new THREE.Vector3(), texto(t) { if (el.textContent !== t) el.textContent = t; el.hidden = !t; } }; etiquetas.push(e); return e; },
     flecha(color) {
       const m = (mFl[color] ??= new THREE.MeshBasicMaterial({ color, toneMapped: false })), g = pz.grupo(raiz), palo = pon(g, new THREE.CylinderGeometry(0.065, 0.065, 1, 14), m), punta = pon(g, new THREE.ConeGeometry(0.18, 0.42, 22), m), et = api.etiqueta(), d = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
@@ -108,7 +139,9 @@ export function crearTaller(caja, capa) {
     async abrir() { if (api.abierto) return; api.abierto = true; await anima(2.3, (t) => { const a = suave(t / 0.75), b = suave((t - 0.22) / 0.78); pivT.rotation.z = a * Math.PI; pivT.position.y = 1.08 + (0.06 - 1.08) * a; pivM.rotation.z = b * Math.PI; lomo.scale.y = 1 - 0.86 * a; lomo.position.y = 0.57 - 0.49 * a; libro.position.x = (-W / 2) * (1 - b); }); },
     async cerrar() { if (!api.abierto) return; await anima(1.9, (q) => { const t = 1 - q, a = suave(t / 0.75), b = suave((t - 0.22) / 0.78); pivT.rotation.z = a * Math.PI; pivT.position.y = 1.08 - 1.02 * a; pivM.rotation.z = b * Math.PI; lomo.scale.y = 1 - 0.86 * a; lomo.position.y = 0.57 - 0.49 * a; libro.position.x = (-W / 2) * (1 - b); }); api.abierto = false; },
     async hojear(n = 1, atras = false) { if (!api.abierto) return; n = Math.min(5, n); const dur = 0.85 + (n - 1) * 0.16; await anima(dur, (t) => hojas.forEach((h, i) => { const k = Math.min(1, Math.max(0, (t * dur - i * 0.16) / 0.85)); h.visible = i < n && k > 0 && k < 1; if (h.visible) curva(h, suave(atras ? 1 - k : k)); })); hojas.forEach((h) => (h.visible = false)); },
-    async surgir(sale) { const de = raiz; await anima(0.4, (t) => de.scale.setScalar(Math.max(0.001, sale ? suave(t) : 1 - suave(t)))); },
+    // Una sola hoja que cae (o se levanta) sobre la página izquierda. La derecha no se toca.
+    async pasarHoja(atras) { const h = hojas[0]; await anima(0.5, (t) => { const k = 0.5 + 0.5 * suave(atras ? 1 - t : t); h.visible = t < 1; if (h.visible) curva(h, k); }); h.visible = false; api.sucio = true; },
+    async surgir(sale) { const de = raiz; await anima(0.4, (t) => de.scale.setScalar(ESC * Math.max(0.001, sale ? suave(t) : 1 - suave(t)))); },
     toca(ev) { const r = render.domElement.getBoundingClientRect(), rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, 1 - ((ev.clientY - r.top) / r.height) * 2), cam); return rc.intersectObject(libro, true).length > 0; },
     cuadro(dt) {
       let mov = false;
@@ -120,12 +153,14 @@ export function crearTaller(caja, capa) {
   const tam = new THREE.Vector2();
   function dibujar() {
     const w = caja.clientWidth, h = caja.clientHeight; if (!w || !h) return; render.getSize(tam);
-    if (tam.x !== w || tam.y !== h) { render.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); if (!vuelo) encuadrar(); }
-    render.render(scene, cam); const usados = [], ver = raiz.scale.x > 0.95;
+    if (tam.x !== w || tam.y !== h) { render.setSize(w, h); papel.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); if (!vuelo) encuadrar(); api.alCambiarTamano?.(); }
+    raiz.visible = !(vista === lectura && !vuelo && estrecho()); render.render(scene, cam); papel.render(escPapel, cam); const usados = [], ver = raiz.scale.x > ESC * 0.95;
+    // En la vista de lectura las etiquetas no deben invadir la página izquierda.
+    const gx = hoja3.visible && vista === lectura ? ((v3.set(0, SUP, 1.5).project(cam).x + 1) / 2) * w : 0;
     for (const e of etiquetas) {
-      if (e.el.hidden) continue; e.el.style.opacity = ver ? 1 : 0; raiz.localToWorld(v3.copy(e.pos)).project(cam);
+      if (e.el.hidden) continue; raiz.localToWorld(v3.copy(e.pos)).project(cam); const fuera = Math.abs(v3.x) > 1.12 || Math.abs(v3.y) > 1.12 || v3.z > 1; e.el.style.opacity = ver && !fuera ? 1 : 0; if (fuera) continue;
       const mw = e.el.offsetWidth / 2 + 5, x0 = ((v3.x + 1) / 2) * w, y0 = ((1 - v3.y) / 2) * h; let x, y;
-      for (const [dx, dy] of LUGARES) { x = Math.min(w - mw, Math.max(mw, x0 + dx * (mw + 14))); y = Math.min(h - (x + mw > w - 150 ? 64 : 16), Math.max(16, y0 + dy * 26)); if (!usados.some((u) => Math.abs(u.x - x) < u.mw + mw - 4 && Math.abs(u.y - y) < 25)) break; }
+      for (const [dx, dy] of LUGARES) { x = Math.min(w - mw, Math.max(gx + mw, x0 + dx * (mw + 14))); y = Math.min(h - (x + mw > w - 150 ? 64 : 16), Math.max(16, y0 + dy * 26)); if (!usados.some((u) => Math.abs(u.x - x) < u.mw + mw - 4 && Math.abs(u.y - y) < 25)) break; }
       usados.push({ x, y, mw }); e.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
     }
   }

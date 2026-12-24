@@ -9,7 +9,7 @@ const vec = () => ({ x: 0, y: 0, z: 0, set() {}, setScalar() {} }), grupo = () =
 function sano(donde, args) { for (const a of args) { if (typeof a === 'number') assert.ok(Number.isFinite(a), `${donde}: número inválido`); else if (Array.isArray(a)) sano(donde, a); else if (typeof a === 'string') assert.ok(!/NaN|undefined|Infinity/.test(a), `${donde}: texto «${a}»`); } }
 function pizarraFalsa(donde) {
   const pz = new Proxy({}, { get: (_, k) => (...a) => { sano(`${donde} pz.${String(k)}`, a); return grupo(); } });
-  return new Proxy({ C: new Proxy({}, { get: () => 1 }), pz }, { get: (o, k) => o[k] ?? ((...a) => { sano(`${donde} ${String(k)}`, a.filter((x) => typeof x !== 'function')); if (k === 'objeto') a[2]?.(grupo(), pz); return grupo(); }) });
+  return new Proxy({ C: new Proxy({}, { get: () => 1 }), pz }, { get: (o, k) => o[k] ?? ((...a) => { sano(`${donde} ${String(k)}`, a.filter((x) => typeof x !== 'function')); if (k === 'objeto') a[2]?.(grupo(), pz); if (k === 'celdas') for (const [i, j] of [[0, 0], [a[1] - 1, a[2] - 1]]) sano(`${donde} celdas`, a[3](i, j)); if (k === 'malla') for (const [u, v] of [[0, 0], [0.3, 0.6], [1, 1]]) sano(`${donde} malla`, a[3](u, v)); return grupo(); }) });
 }
 const T = [0, 0.05, 0.13, 0.27, 0.41, 0.5, 0.66, 0.74, 0.86, 0.95, 1];
 

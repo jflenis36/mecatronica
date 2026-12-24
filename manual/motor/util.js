@@ -14,3 +14,5 @@ export const elige = (rnd, l) => l[Math.floor(rnd() * l.length)];
 export const falla = (tipo, principio, texto, mas = {}) => ({ ok: false, tipo, principio, texto, ...mas });
 // Vistas. FV: dibujos en el plano vertical, que en la página se inclinan como lámina desplegable.
 export const FV = { mira: [0, 2.3, 0], desde: [0.4, 3.4, 13], plana: 0.6 }, TRES = { mira: [0, 1.7, 0], desde: [-4.5, 6.6, 12] }, TRES_ALTO = { ...TRES, plana: 0.42 }, PLANTA = { mira: [0, 0, 0], desde: [0.2, 13.5, 0.3] };
+// Comprobación en serie. Regla: [campo, tipo, principio, texto, [[valor de un error típico, explicación], …]].
+export function revisa(v, s, reglas, texto) { for (const [k, tipo, principio, txt, errores = []] of reglas) if (!cerca(v[k], s[k])) { const m = errores.find(([q]) => cerca(v[k], q)); return falla(tipo, principio, m ? m[1] : txt); } return { ok: true, texto }; }

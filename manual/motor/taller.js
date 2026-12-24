@@ -59,6 +59,8 @@ export function crearTaller(caja, capa, plano) {
     domo: (p, m, r, pos) => { pon(p, new THREE.CircleGeometry(r, 32), m, pos).rotation.x = Math.PI / 2; return pon(p, new THREE.SphereGeometry(r, 32, 14, 0, Math.PI * 2, 0, Math.PI / 2), m, pos); },
     bola: (p, m, r, pos) => pon(p, new THREE.SphereGeometry(r, 28, 18), m, pos),
     aro: (p, m, r, g, pos, arco = Math.PI * 2) => pon(p, new THREE.TorusGeometry(r, g, 10, 36, arco), m, pos),
+    // Placa de contorno libre (puntos en x-y), grosor b y agujeros [x, y, radio] o listas de puntos.
+    placa: (p, m, pts, b, pos, huecos = []) => { const f = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))); for (const h of huecos) { const q = new THREE.Path(); if (typeof h[0] === 'number') q.absarc(h[0], h[1], h[2], 0, Math.PI * 2, true); else q.setFromPoints(h.map(([x, y]) => new THREE.Vector2(x, y))); f.holes.push(q); } const g = new THREE.ExtrudeGeometry(f, { depth: b, bevelEnabled: false, curveSegments: 20 }); g.translate(0, 0, -b / 2); return pon(p, g, m, pos); },
     grupo: (p, pos = [0, 0, 0]) => { const g = new THREE.Group(); g.position.set(...pos); p.add(g); return g; },
   };
 

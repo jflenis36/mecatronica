@@ -9,6 +9,7 @@ const arc = (x, y, r, a, b, c = 'k') => { const q = (g) => `${x + r * Math.cos((
 const piso = li(10, 85, 210, 85, 'k', 2);
 
 export const GLOSARIO = {
+  pandeo: { t: 'Pandeo', s: 'Una pieza larga y delgada se arquea de golpe cuando la comprimes, mucho antes de aplastarse.', a: 'Empuja una regla de plástico por sus dos puntas: salta hacia un lado.', d: li(110, 5, 135, 50, 'c', 5) + li(135, 50, 110, 95, 'c', 5) + fl(60, 5, 100, 5, 'o') + fl(60, 95, 100, 95, 'o') },
   eficiencia: { t: 'Eficiencia (η)', s: 'La parte de lo que entregas que de verdad llega a la carga. El resto se pierde en rozamiento.', a: 'Una polea seca que chirría tiene menos eficiencia que una con rodamiento engrasado.', d: re(20, 30, 180, 22, 'g') + re(20, 30, 150, 22, 'c') + tx(60, 76, '85 % útil', 'c') },
   fuerza: { t: 'Fuerza', s: 'Un empujón o un tirón que un objeto le hace a otro.', a: 'Apretar el mango de una prensa: tu mano empuja y la prensa lo siente.', d: piso + re(90, 45, 50, 40) + fl(30, 65, 88, 65, 'c', '') + tx(40, 55, 'F', 'c') },
   newton: { t: 'Newton (N)', s: 'La unidad de fuerza. 1 N es el empujón que le sube la velocidad a 1 kg en 1 m/s cada segundo.', a: 'Sostener una tuerca grande, de unos 100 g, cuesta cerca de 1 N.', d: re(90, 25, 36, 26) + tx(94, 43, '100 g', 'k') + fl(108, 52, 108, 92, 'o', '≈ 1 N') },

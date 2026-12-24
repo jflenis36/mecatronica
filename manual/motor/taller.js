@@ -50,6 +50,8 @@ export function crearTaller(caja, capa, plano) {
     pulido: new THREE.MeshStandardMaterial({ color: 0xd8dde2, metalness: 0.9, roughness: 0.2 }), cobre: new THREE.MeshStandardMaterial({ color: C.cobre, metalness: 0.55, roughness: 0.36 }), laton: new THREE.MeshStandardMaterial({ color: C.laton, metalness: 0.7, roughness: 0.32 }),
     goma: new THREE.MeshStandardMaterial({ color: 0x15181c, roughness: 0.85 }), petroleo: new THREE.MeshStandardMaterial({ color: C.petroleo, roughness: 0.7 }), papel: new THREE.MeshStandardMaterial({ color: C.papel, roughness: 0.95 }),
   };
+  // Colores de las bandas de las resistencias, del 0 al 9; beige: cuerpo.
+  [0x15130f, 0x6b3410, 0xd0201c, 0xf07010, 0xf2c200, 0x1c8a3c, 0x1f4fc4, 0x7b3fb0, 0x8a8f96, 0xf4f4f0].forEach((c, i) => (M['b' + i] = new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 }))); M.beige = new THREE.MeshStandardMaterial({ color: 0xd9b985, roughness: 0.75 }); M.apagado = new THREE.MeshStandardMaterial({ color: 0xa9b3bb, roughness: 0.35 });
   for (const c of ['verde', 'rojo', 'ambar', 'cian']) M[c] = new THREE.MeshStandardMaterial({ color: C[c], emissive: C[c], emissiveIntensity: 0.55, roughness: 0.5 });
   const pon = (p, geo, m, [x, y, z] = [0, 0, 0]) => { const q = new THREE.Mesh(geo, typeof m === 'string' ? M[m] : m); q.position.set(x, y, z); q.castShadow = q.receiveShadow = true; p.add(q); return q; };
   const pz = {

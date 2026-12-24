@@ -23,9 +23,9 @@ export function corriente(K, k, pts, f, n = 10, m = 'cian', r = 0.07) {
 export const hilo = (K, k, color, pts, r = 0.035) => { for (let i = 1; i < pts.length; i++) K.linea(k + i, color, pts[i - 1], pts[i], r); };
 
 // ---- Componentes eléctricos (eje largo en x, centrados) ----
-export const resistor = (bandas = ['rojo', 'verde', 'cobre'], L = 1.1) => (g, pz) => { pz.cil(g, 'papel', 0.2, L, [0, 0, 0], 'x'); for (const s of [-1, 1]) pz.cil(g, 'papel', 0.25, 0.2, [s * (L / 2 - 0.1), 0, 0], 'x'); bandas.forEach((b, i) => pz.cil(g, b, 0.21, 0.09, [-L * 0.24 + i * L * 0.2, 0, 0], 'x')); pz.cil(g, 'pulido', 0.035, L + 0.6, [0, 0, 0], 'x'); };
+export const resistor = (bandas = ['rojo', 'verde', 'cobre'], L = 1.1) => (g, pz) => { pz.cil(g, 'beige', 0.2, L, [0, 0, 0], 'x'); for (const s of [-1, 1]) pz.cil(g, 'beige', 0.25, 0.2, [s * (L / 2 - 0.1), 0, 0], 'x'); bandas.forEach((b, i) => pz.cil(g, b, 0.21, 0.09, [-L * 0.24 + i * L * 0.2, 0, 0], 'x')); pz.cil(g, 'pulido', 0.035, L + 0.6, [0, 0, 0], 'x'); };
 export const bateria = (h = 1.5) => (g, pz) => { pz.cil(g, 'petroleo', 0.42, h, [0, 0, 0]); pz.cil(g, 'cobre', 0.425, h * 0.3, [0, h * 0.36, 0]); pz.cil(g, 'pulido', 0.15, 0.12, [0, h / 2 + 0.05, 0]); };
-export const led = (on, m = 'rojo') => (g, pz) => { pz.cil(g, on ? m : 'papel', 0.25, 0.4, [0, 0.1, 0]); pz.bola(g, on ? m : 'papel', 0.25, [0, 0.3, 0]); pz.cil(g, 'acero', 0.29, 0.07, [0, -0.1, 0]); for (const x of [-0.12, 0.12]) pz.cil(g, 'pulido', 0.025, 0.6, [x, -0.42, 0]); };
+export const led = (on, m = 'rojo') => (g, pz) => { pz.cil(g, on ? m : 'apagado', 0.25, 0.4, [0, 0.1, 0]); pz.bola(g, on ? m : 'apagado', 0.25, [0, 0.3, 0]); pz.cil(g, 'acero', 0.29, 0.07, [0, -0.1, 0]); for (const x of [-0.12, 0.12]) pz.cil(g, 'pulido', 0.025, 0.6, [x, -0.42, 0]); };
 export const capacitor = (r = 0.35, h = 0.9) => (g, pz) => { pz.cil(g, 'petroleo', r, h, [0, 0, 0]); pz.caja(g, 'alu', [0.1, h * 0.95, 0.02], [r * 0.6, 0, r * 0.82]); pz.cil(g, 'pulido', r * 0.94, 0.03, [0, h / 2 + 0.01, 0]); for (const x of [-0.14, 0.14]) pz.cil(g, 'pulido', 0.03, 0.4, [x, -h / 2 - 0.18, 0]); };
 export const bobina = (n = 8, r = 0.32, L = 1.5) => (g, pz) => { pz.cil(g, 'acero', r * 0.72, L + 0.2, [0, 0, 0], 'x'); for (let i = 0; i < n; i++) pz.aro(g, 'cobre', r, 0.055, [-L / 2 + (L * (i + 0.5)) / n, 0, 0]).rotation.y = PI / 2; };
 export const diodo = (g, pz) => { pz.cil(g, 'acero', 0.18, 0.7, [0, 0, 0], 'x'); pz.cil(g, 'alu', 0.185, 0.1, [0.22, 0, 0], 'x'); pz.cil(g, 'pulido', 0.035, 1.3, [0, 0, 0], 'x'); };
@@ -35,7 +35,7 @@ export const nema = (s = 1.5) => (g, pz) => { pz.caja(g, 'acero', [s, s, s * 0.8
 // Módulo con cuerpo, borneras y luces: PLC, driver, fuente, placa.
 export const modulo = (w = 2, h = 2.6, m = 'petroleo', bornes = 6, luces = 0) => (g, pz) => { pz.caja(g, m, [w, h, 0.7], [0, 0, 0]); pz.caja(g, 'alu', [w * 0.86, h * 0.5, 0.02], [0, 0, 0.36]); for (const s of [-1, 1]) { pz.caja(g, 'verde', [w * 0.94, 0.28, 0.3], [0, s * (h / 2 - 0.16), 0.3]); for (let i = 0; i < bornes; i++) pz.cil(g, 'pulido', 0.06, 0.04, [-w * 0.42 + (w * 0.84 * i) / max(1, bornes - 1), s * (h / 2 - 0.16), 0.46], 'z'); } for (let i = 0; i < luces; i++) pz.cil(g, 'papel', 0.06, 0.03, [-w * 0.35 + i * 0.24, 0.1, 0.38], 'z'); };
 export const esp32 = (g, pz) => { pz.caja(g, 'petroleo', [1.7, 3.2, 0.14], [0, 0, 0]); pz.caja(g, 'pulido', [1.05, 1.1, 0.16], [0, 0.75, 0.14]); pz.caja(g, 'alu', [0.6, 0.35, 0.2], [0, -1.5, 0.12]); for (const s of [-1, 1]) for (let i = 0; i < 12; i++) pz.caja(g, 'laton', [0.1, 0.1, 0.3], [s * 0.76, -1.3 + i * 0.235, 0]); for (const s of [-1, 1]) pz.caja(g, 'acero', [0.22, 0.22, 0.1], [s * 0.45, -1.1, 0.1]); };
-export const luz = (K, k, pos, on, m = 'verde', r = 0.13) => K.objeto(k + (on ? 1 : 0), pos, (g, pz) => { pz.bola(g, on ? m : 'papel', r); pz.aro(g, 'acero', r * 1.15, 0.03); });
+export const luz = (K, k, pos, on, m = 'verde', r = 0.13) => K.objeto(k + (on ? 1 : 0), pos, (g, pz) => { pz.bola(g, on ? m : 'apagado', r); pz.aro(g, 'acero', r * 1.15, 0.03); });
 
 // ---- Transmisiones ----
 export function dientes(z, m) { const r = (z * m) / 2, a = r + m, f = max(r - 1.25 * m, r * 0.3), p = []; for (let i = 0; i < z; i++) for (const [q, R] of [[-0.31, f], [-0.24, r], [-0.12, a], [0.12, a], [0.24, r], [0.31, f]]) { const w = ((i + q) / z) * 2 * PI; p.push([R * cos(w), R * sin(w)]); } return p; }
@@ -56,3 +56,11 @@ export function escalera(K, k, filas, { x = 3.7, z = 4.4, paso = 1.25, ancho = 7
       K.texto(id + 'n', tp === 't' ? [cx, -0.1, zz] : [cx, 0, zz + 0.5], nombre); xa = cx + (tp === 't' || tp === 'b' ? s + 0.04 : s * 0.7); vivo = vivo && pasa; }); K.linea(`${k}${i}f`, vivo ? K.C.verde : 0x8a8478, [xa, 0, zz], [x1, 0, zz], vivo ? 0.05 : 0.025); });
 }
 export const limita = (x, a = 0, b = 1) => min(b, max(a, x));
+
+// Coloca una figura y la gira en el plano. columna: barra vertical con lectura.
+export const pon = (K, k, fig, pos, giro = 0) => { const g = K.objeto(k, pos, fig); g.rotation.z = giro; return g; };
+export function columna(K, k, color, x, z, h, txt, tipo) { K.linea(k, color, [x, 0, z], [x, 0, z + max(0.02, h)], 0.17); if (txt) K.texto(k, [x, 0, z + max(0, h) + 0.45], txt, tipo); }
+export const E12 = [10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82];
+// Valor comercial de la serie E12: el inmediato igual o mayor.
+export function comercial(R) { const d = 10 ** Math.floor(Math.log10(R) - 1 + 1e-12); for (const v of [...E12, 100]) if (v * d >= R * (1 - 1e-9)) return v * d; return 100 * d; }
+export const multimetro = (dial = 0) => (g, pz) => { pz.caja(g, 'ambar', [1.7, 2.6, 0.4], [0, 0, 0]); pz.caja(g, 'acero', [1.5, 2.4, 0.1], [0, 0, 0.18]); pz.caja(g, 'papel', [1.3, 0.7, 0.06], [0, 0.7, 0.23]); pz.cil(g, 'petroleo', 0.42, 0.12, [0, -0.25, 0.26], 'z'); pz.caja(g, 'papel', [0.08, 0.4, 0.05], [0, -0.12, 0.34]).rotation.z = 0; for (let i = 0; i < 8; i++) pz.bola(g, i === dial ? 'rojo' : 'alu', 0.05, [0.58 * cos(PI * 0.75 - i * 0.6), -0.25 + 0.58 * sin(PI * 0.75 - i * 0.6), 0.25]); for (const [x, m] of [[-0.45, 'rojo'], [0, 'acero'], [0.45, 'cobre']]) pz.cil(g, m, 0.1, 0.06, [x, -1, 0.25], 'z'); };

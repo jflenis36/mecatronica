@@ -12,6 +12,6 @@ export default {
   lee: (s, p, c) => [['Error medio sin calibrar', c.a.m, 'mm', 2], ['Error medio calibrado', c.b.m, 'mm', 3], ['Error máximo calibrado', c.b.x, 'mm', 3], ['$l_1$ estimado', c.k[0] * 1e3, 'mm', 2], ['$l_1$ real', c.V[0] * 1e3, 'mm', 2], ['$l_2$ estimado', c.k[1] * 1e3, 'mm', 2], ['$l_2$ real', c.V[1] * 1e3, 'mm', 2], ['Cero de $q_2$ estimado', (c.k[3] * 180) / PI, '°', 3]],
   graf: (s, p, c) => [{ t: 'Error en 40 poses de comprobación (mm)', x: 'pose', s: [[c.a.E.map((v, i) => [i + 1, v]), 'sin calibrar', 'b'], [c.b.E.map((v, i) => [i + 1, v]), 'calibrado', 'a']] }],
   eq: () => ['\\min_{\\mathbf k}\\sum_i\\left\\|\\mathbf p_i^{medido}-f(\\mathbf q_i,\\mathbf k)\\right\\|^2,\\qquad \\Delta\\mathbf k=(J^TJ)^{-1}J^T\\mathbf e'],
-  retos: [{ t: 'Baja el error medio a menos de 0,2 mm con ruido de 0,2 mm o más.', ok: (s, p, c) => p.sg >= 0.2 && c.b.m < 0.2 && c.a.m > 3 }, { t: 'Muestra que 20 poses juntas calibran peor que 8 repartidas: error máximo mayor que 1 mm.', ok: (s, p, c) => p.ex === 'ce' && p.n >= 20 && p.sg > 0 && c.b.x > 1 }],
+  retos: [{ t: 'Baja el error medio a menos de 0,2 mm con ruido de 0,2 mm o más.', ok: (s, p, c) => p.cal && p.sg >= 0.2 && c.b.m < 0.2 && c.a.m > 3 }, { t: 'Muestra que 20 poses juntas calibran peor que 8 repartidas: error máximo mayor que 1 mm.', ok: (s, p, c) => p.ex === 'ce' && p.n >= 20 && p.sg > 0 && c.b.x > 1 }],
   nota: 'Las poses de comprobación son distintas de las usadas para ajustar. Un robot real necesita más parámetros, pero el método es el mismo.',
 };

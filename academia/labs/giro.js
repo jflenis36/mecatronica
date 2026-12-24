@@ -5,7 +5,7 @@ import { qR } from '../mates/robotica.js';
 import { mv, norma } from '../mates/algebra.js';
 const caja = { largo: 2.6, ancho: 1.5, alto: 0.5 };
 export default {
-  id: 'giro', tipo: '3d', suelo: false, h: 0.002, cam: { desde: [-5, 4, 11], mira: [0, 0, 0] }, p: { eje: ['Eje de giro inicial', { x: 'Menor inercia', y: 'Intermedia', z: 'Mayor inercia' }, 'y'], w: ['Velocidad de giro', 'rad/s', 1, 10, 0.5, 6], d: ['Perturbación', 'rad/s', 0, 1, 0.05, 0.1], m: ['Masa', 'kg', 0.5, 5, 0.5, 2] },
+  id: 'giro', tipo: '3d', suelo: false, h: 0.002, cam: { desde: [-5, 4, 11], mira: [0, 0, 0] }, p: { eje: ['Eje de giro inicial', { x: 'Menor inercia', y: 'Intermedia', z: 'Mayor inercia' }, 'x'], w: ['Velocidad de giro', 'rad/s', 1, 10, 0.5, 6], d: ['Perturbación', 'rad/s', 0, 1, 0.05, 0.1], m: ['Masa', 'kg', 0.5, 5, 0.5, 2] },
   calc: (p) => { const k = p.m / 12, { largo: a, ancho: b, alto: c } = caja; return { I: [k * (b * b + c * c), k * (a * a + c * c), k * (a * a + b * b)] }; },
   ini: (p, c) => { const w = { x: [p.w, p.d, p.d], y: [p.d, p.w, p.d], z: [p.d, p.d, p.w] }[p.eje]; return { x: [...w, 1, 0, 0, 0], L0: w.map((v, i) => v * c.I[i]) }; }, rehace: (p) => JSON.stringify(p),
   paso(s, p, h, c) { s.x = rk4(eulerRigido(c.I), 0, s.x, h); const n = Math.hypot(...s.x.slice(3)); for (let i = 3; i < 7; i++) s.x[i] /= n; },

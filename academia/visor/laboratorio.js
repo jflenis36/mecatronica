@@ -3,7 +3,9 @@
 //   { id, t, d, area, tipo: '3d'|'2d', p: { clave: [rótulo, unidad, mín, máx, paso, valor] | [rótulo, { opción: texto }, valor] | [rótulo, bool] },
 //     calc(p) → c, ini(p, c) → s, paso(s, p, dt, c), h, vel, fin(s, p, c), dib(K, s, p, c) | pinta(g, s, p, c), cam, suelo,
 //     tiempo: [{ t, u, y: [[nombre, (s, p, c) => valor]], T }], graf(s, p, c) → [gráfica], lee(s, p, c) → [[nombre, valor, unidad, dec]],
-//     eq(s, p, c) → [tex], retos: [{ t, ok(s, p, c, R) }], toca([x, y], fase, s, p, c), nota, clave(p) → texto que obliga a rehacer la escena }
+//     eq(s, p, c) → [tex], retos: [{ t, ok(s, p, c, R) }], toca([x, y], fase, s, p, c), nota,
+//     clave(p) → texto que obliga a rehacer la escena }
+// Un reto solo cuenta si el estudiante cambió algo, salvo que lleve mira: true (basta con observar).
 import { crearLienzo } from './lienzo.js';
 import { Grafica } from './grafica.js';
 import { formula, linea, esc } from '../nucleo/texto.js';
@@ -20,7 +22,7 @@ export function monta(host, L, { p: ini = {}, guia = [], oscuro = false, calidad
 <dl class="lab-l" aria-live="off"></dl>
 ${guia.length ? `<div class="lab-h"><h4>Qué mirar</h4><ol>${guia.map((x) => `<li>${linea(x)}</li>`).join('')}</ol></div>` : ''}
 ${L.retos?.length ? `<div class="lab-r"><h4>Desafíos</h4><ul>${L.retos.map((r, i) => `<li data-r="${i}">${linea(r.t)}</li>`).join('')}</ul></div>` : ''}</div>`;
-  const $ = (q) => host.querySelector(q), caja = $('.lab-e'), lect = $('.lab-l'), gr = $('.lab-g'), eqs = $('.lab-q'), gs = [], hist = [], hecho = { ...hechos }; let gt = [];
+  const $ = (q) => host.querySelector(q), caja = $('.lab-e'), lect = $('.lab-l'), gr = $('.lab-g'), eqs = $('.lab-q'), gs = [], hist = [], hecho = { ...hechos }; let gt = [], toque = false;
   const pintaCtl = () => { for (const [k, q] of Object.entries(L.p)) { if (esNum(q)) { const e = $(`#${id}-${k}`); e.value = p[k]; e.style.setProperty('--f', `${((p[k] - q[2]) / (q[3] - q[2])) * 100}%`); $(`#${id}-${k}-o`).innerHTML = `${fmt(+p[k], Math.max(0, Math.min(5, (String(q[4]).split('.')[1] ?? '').length)))} <small>${esc(q[1])}</small>`; } else if (esOp(q)) { const e = $(`#${id}-${k}`); if (e) e.value = p[k]; else host.querySelectorAll(`[data-o="${k}"]`).forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === String(p[k]))); } else $(`input[data-k="${k}"]`).checked = !!p[k]; } };
   const rehaz = (cero) => { c = L.calc ? L.calc(p) : {}; if (tiempo && (cero || L.rehace?.(p) !== R?.k)) { s = L.ini(p, c); s.t ??= 0; hist.length = 0; R = { k: L.rehace?.(p) }; graba(); } else if (!tiempo) s = {}; const k = L.clave ? L.clave(p, c) : ''; if (S && k !== clave) { S.limpiar(); S.K = S.nuevaK(); } clave = k; sucio = true; };
   const graba = () => { if (!L.tiempo) return; hist.push([s.t, ...L.tiempo.flatMap((q) => q.y.map((y) => y[1](s, p, c)))]); if (hist.length > 6000) hist.splice(0, 1000); };
@@ -34,7 +36,7 @@ ${L.retos?.length ? `<div class="lab-r"><h4>Desafíos</h4><ul>${L.retos.map((r, 
     const G = []; let j = 1; for (const q of L.tiempo ?? []) { const T = q.T ?? 10, t1 = Math.max(T, s.t), t0 = t1 - T, H = hist.filter((r) => r[0] >= t0 - 1e-9), b = j; G.push({ t: `${q.t}${q.u ? ` (${q.u})` : ''}`, x: 'tiempo (s)', s: q.y.map((y, i) => [H.map((r) => [r[0], r[b + i]]), y[0], y[2], y[3]]), lim: [t0, t1, q.lim?.[0], q.lim?.[1]] }); j += q.y.length; } if (L.graf) G.push(...L.graf(s, p, c));
     while (gs.length > G.length) gs.pop().el.remove(); while (gs.length < G.length) gs.push(new Grafica(gr)); G.forEach((q, i) => gs[i].pon(q));
     if (L.eq) { const E = L.eq(s, p, c), k = E.join('\u0001'); if (k !== clavEq && (!anda || t - (pinta.e ?? 0) > 400)) { pinta.e = t; clavEq = k; eqs.innerHTML = E.map((x) => `<div class="scroll">${formula(x, true)}</div>`).join(''); } }
-    L.retos?.forEach((r, i) => { if (!hecho[i] && r.ok(s, p, c, { movio: JSON.stringify(p) !== JSON.stringify(base), t: s.t })) { hecho[i] = true; marca(i); alLograr(i, r); } });
+    const movio = toque || JSON.stringify(p) !== JSON.stringify(base); L.retos?.forEach((r, i) => { if (!hecho[i] && (movio || r.mira) && r.ok(s, p, c, { movio, t: s.t })) { hecho[i] = true; marca(i); alLograr(i, r); } });
   }
   const marca = (i) => { const li = $(`[data-r="${i}"]`); if (li) { li.classList.add('si'); li.setAttribute('aria-label', 'Logrado: ' + li.textContent); } }; for (const i in hecho) if (hecho[i]) marca(i);
   function ciclo(t) { if (!vivo) return; const dt = Math.min(0.05, (t - ant) / 1000); ant = t; if (!document.hidden) { if (anda) avanza(dt * vel * (L.vel ?? 1)); if (sucio) { sucio = false; pinta(t); } else if (S?.sucio) S.pinta(); } requestAnimationFrame(ciclo); }
@@ -45,7 +47,7 @@ ${L.retos?.length ? `<div class="lab-r"><h4>Desafíos</h4><ul>${L.retos.map((r, 
   const ro = new ResizeObserver(() => { sucio = true; }); ro.observe(caja); let arr = false;
   const lista = (async () => {
     if (L.tipo === '3d') { try { const m = await import('./escena.js'); if (!vivo) return; S = m.crearEscena(caja, { cam: L.cam, oscuro, calidad, suelo: L.suelo !== false }); const { crearPizarra } = await import('../../manual/motor/pizarra.js'); S.nuevaK = () => crearPizarra(S); } catch (e) { console.error(e); caja.innerHTML = '<p class="aviso">Este equipo no pudo abrir la vista 3D. Las gráficas, las lecturas y las ecuaciones siguen funcionando.</p>'; } if (!vivo) return S?.destruye(); }
-    else { g = crearLienzo(caja); if (L.toca) { g.cv.style.touchAction = 'none'; const f = (fase) => (e) => { if (fase !== 'baja' && !arr) return; if (fase === 'baja') { arr = L.toca(g.inv(e.offsetX, e.offsetY), 'baja', s, p, c, g) !== false; if (!arr) return; g.cv.setPointerCapture(e.pointerId); } else L.toca(g.inv(e.offsetX, e.offsetY), fase, s, p, c, g); if (fase === 'sube') arr = false; pintaCtl(); if (L.calc) c = L.calc(p); sucio = true; }; g.cv.addEventListener('pointerdown', f('baja')); g.cv.addEventListener('pointermove', f('mueve')); g.cv.addEventListener('pointerup', f('sube')); g.cv.addEventListener('pointercancel', f('sube')); } }
+    else { g = crearLienzo(caja); if (L.toca) { g.cv.style.touchAction = 'none'; const f = (fase) => (e) => { if (fase !== 'baja' && !arr) return; if (fase === 'baja') { toque = true; arr = L.toca(g.inv(e.offsetX, e.offsetY), 'baja', s, p, c, g) !== false; if (!arr) return; g.cv.setPointerCapture(e.pointerId); } else L.toca(g.inv(e.offsetX, e.offsetY), fase, s, p, c, g); if (fase === 'sube') arr = false; pintaCtl(); if (L.calc) c = L.calc(p); sucio = true; }; g.cv.addEventListener('pointerdown', f('baja')); g.cv.addEventListener('pointermove', f('mueve')); g.cv.addEventListener('pointerup', f('sube')); g.cv.addEventListener('pointercancel', f('sube')); } }
     pintaCtl(); rehaz(true); if (tiempo && !quieto && !L.espera) arranca(); requestAnimationFrame((t) => { ant = t; ciclo(t); });
   })();
   return { lista, get p() { return p; }, get s() { return s; }, pon(q) { p = { ...p, ...q }; pintaCtl(); rehaz(true); }, avanza, para, repinta() { g?.color(); gs.forEach((x) => { x.color(); x.pinta(); }); sucio = true; }, destruye() { vivo = false; ro.disconnect(); host.removeEventListener('click', alPulsar); host.removeEventListener('input', alMover); host.removeEventListener('change', alMover); S?.destruye(); host.replaceChildren(); host.classList.remove('lab', 'compacto'); } };

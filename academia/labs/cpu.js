@@ -13,6 +13,6 @@ export default {
   lee: (s, p) => [['Instrucciones ejecutadas', s.n, '', 0], ['Ciclos de reloj', s.n * 3 + s.fa, '', 0], ['Salida', `${s.o.toString(2).padStart(8, '0')} = ${s.o}`], ['Próxima dirección', s.pc, '', 0], ['A 16 MHz este tramo tardaría', ((s.n * 3 + s.fa) / 16e6) * 1e6, 'µs', 2]],
   graf: (s) => [{ t: 'Puerto de salida', x: 'instrucción', s: [[s.H, 'valor', 'a']] }],
   eq: () => ['t=\\frac{N_{instr}\\times CPI}{f_{reloj}}', '\\text{bit }n:\\ (x\\,\\text{AND}\\,2^{n})\\ne0'],
-  retos: [{ t: 'Deja que la suma termine y comprueba que la salida es 15.', ok: (s, p) => p.pr === 'suma' && s.alto && s.o === 15 }, { t: 'Haz que el programa de la máscara detecte el botón.', ok: (s, p) => p.pr === 'mask' && p.bt && s.o === 4 }, { t: 'Observa cuatro cambios del LED.', ok: (s, p) => p.pr === 'led' && s.tog >= 4 }],
+  retos: [{ mira: true, t: 'Deja que la suma termine y comprueba que la salida es 15.', ok: (s, p) => p.pr === 'suma' && s.alto && s.o === 15 }, { t: 'Haz que el programa de la máscara detecte el botón.', ok: (s, p) => p.pr === 'mask' && p.bt && s.o === 4 }, { t: 'Observa cuatro cambios del LED.', ok: (s, p) => p.pr === 'led' && s.tog >= 4 }],
   nota: 'Es un procesador didáctico de tres ciclos por instrucción. Los reales solapan esas etapas (pipeline) y muchas instrucciones salen a una por ciclo.',
 };

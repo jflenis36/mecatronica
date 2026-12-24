@@ -130,6 +130,13 @@ const C = {
     ['validacion', 'Validar un modelo', 'Simulación contra ensayo, con su incertidumbre.'],
     ['comparar', 'Comparación honesta', 'Semillas, intervalos y la trampa de la mejor corrida.'],
   ],
+  Especialización: [
+    ['dron', 'Dron de cuatro motores', 'Cascada de control, viento y motores que saturan.'],
+    ['rov', 'Vehículo submarino', 'Flotación, masa añadida y control de profundidad.'],
+    ['blando', 'Brazo blando', 'Seis cámaras de presión y curvatura continua.'],
+    ['cpg', 'Serpiente robot', 'Osciladores que se ponen de acuerdo para avanzar.'],
+    ['vehiculo', 'Automóvil autónomo', 'Neumáticos, retraso y límite de agarre.'],
+  ],
 };
 export const LABS = new Map(), AREAS = Object.keys(C);
 for (const [area, L] of Object.entries(C)) for (const [id, t, d] of L) LABS.set(id, { id, t, d, area, carga: () => import(`./${id}.js`).then((m) => m.default) });

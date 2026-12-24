@@ -10,6 +10,6 @@ export default {
   tiempo: [{ t: 'Temperatura en el centro', u: '°C', T: 60, y: [['centro', (s) => s.u[(N - 1) / 2]]] }],
   lee: (s, p, c) => [['Centro', s.u[(N - 1) / 2], '°C', 1], ['Constante de tiempo', c.tau, 's'], ['Flujo de entrada', (c.k * (s.u[0] - s.u[1])) / c.dx / 1000, 'kW/m²'], ['Flujo de salida', (c.k * (s.u[N - 2] - s.u[N - 1])) / c.dx / 1000, 'kW/m²']],
   eq: () => ['\\frac{\\partial T}{\\partial t}=\\alpha\\,\\frac{\\partial^2 T}{\\partial x^2}', '\\tau_1=\\frac{L^2}{\\pi^2\\alpha}'],
-  retos: [{ t: 'Llega al régimen permanente: que el flujo que entra y el que sale difieran menos de 2 %.', ok: (s, p, c) => s.t > 1 && Math.abs(p.A - p.B) > 20 && Math.abs((s.u[0] - s.u[1]) / (s.u[N - 2] - s.u[N - 1] || 1e-9) - 1) < 0.02 }, { t: 'Compara: consigue una constante de tiempo mayor que 100 s sin usar plástico.', ok: (s, p, c) => p.mat !== 'pla' && c.tau > 100 }],
+  retos: [{ t: 'Llega al régimen permanente con otro material: que el flujo que entra y el que sale difieran menos de 2 %.', ok: (s, p, c) => p.mat !== 'al' && s.t > 1 && Math.abs(p.A - p.B) > 20 && Math.abs((s.u[0] - s.u[1]) / (s.u[N - 2] - s.u[N - 1] || 1e-9) - 1) < 0.02 }, { t: 'Compara: consigue una constante de tiempo mayor que 100 s sin usar plástico.', ok: (s, p, c) => p.mat !== 'pla' && c.tau > 100 }],
   nota: 'Conducción en una sola dirección, con los lados aislados y propiedades constantes.',
 };

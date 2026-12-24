@@ -13,6 +13,6 @@ export default {
   lee: (s, p) => { const mx = s.e[0], my = s.e[1], d = Math.sqrt(s.P.reduce((a, x) => a + (x[0] - mx) ** 2 + (x[1] - my) ** 2, 0) / s.P.length); return [['Error de la estimación', (s.er ?? 0) * 100, 'cm', 1], ['Dispersión de las partículas', d * 100, 'cm', 1], ['Partículas efectivas', s.ne ?? p.n, `de ${p.n}`, 0], ['Operaciones de rayo por paso', p.n * p.k, '', 0], ['Estado', d < 0.4 ? 'convencido de una posición' : 'varias hipótesis vivas']]; },
   graf: (s) => [{ t: 'Error de la estimación (m)', x: 'tiempo (s)', s: [[s.H, 'error', 'a']] }],
   eq: () => ['bel(x_t)=\\eta\\,p(z_t\\mid x_t)\\int p(x_t\\mid u_t,x_{t-1})\\,bel(x_{t-1})\\,dx_{t-1}', 'N_{ef}=\\frac{1}{\\sum w_i^2}'],
-  retos: [{ t: 'Arranca sin saber nada y llega a menos de 15 cm de error.', ok: (s, p) => p.ini === 'glo' && s.t > 4 && s.er < 0.15 }, { t: 'Secuestra el robot ya localizado y consigue que se recupere (menos de 20 cm).', ok: (s, p) => p.sec && s.t > 8 && s.er < 0.2 && s.H.slice(-300).some((q) => q[1] > 1) }],
+  retos: [{ t: 'Con 600 partículas o menos, arranca sin saber nada y llega a menos de 15 cm de error.', ok: (s, p) => p.ini === 'glo' && p.n <= 600 && s.t > 4 && s.er < 0.15 }, { t: 'Secuestra el robot ya localizado y consigue que se recupere (menos de 20 cm).', ok: (s, p) => p.sec && s.t > 8 && s.er < 0.2 && s.H.slice(-300).some((q) => q[1] > 1) }],
   nota: 'Verde: robot real con sus rayos. Azul: estimación. Naranja: partículas. Sin partículas nuevas al azar, un robot secuestrado casi nunca se recupera.',
 };

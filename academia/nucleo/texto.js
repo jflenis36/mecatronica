@@ -8,7 +8,7 @@ export const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '
 export const AVISOS = { ojo: 'Cuidado', uso: 'En la práctica', val: 'Cuándo vale', aprox: 'Aproximación de ingeniería', abierto: 'Investigación abierta', dato: 'Dato establecido' };
 let tex = (t) => `<code>${esc(t)}</code>`;
 // La página entrega KaTeX; las pruebas entregan su propia versión.
-export const usaKatex = (katex) => { tex = (t, bloque) => katex.renderToString(t.replace(/(\d),(\d)/g, '$1{,}$2').replace(/−/g, '-'), { displayMode: !!bloque, throwOnError: false, output: 'htmlAndMathml', strict: 'ignore' }); };
+export const usaKatex = (katex) => { tex = (t, bloque) => katex.renderToString(t.replace(/(\d),(\d)/g, '$1{,}$2').replace(/−/g, '-'), { displayMode: !!bloque, throwOnError: false, output: 'htmlAndMathml', strict: 'ignore', macros: { '·': '\\TextOrMath{$\\cdot$}{\\cdot}' } }); };
 export const formula = (t, bloque) => tex(t, bloque);
 export function linea(t) {
   const P = []; const g = (h) => '\u0001' + (P.push(h) - 1) + '\u0002';

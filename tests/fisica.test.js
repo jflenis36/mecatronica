@@ -33,3 +33,8 @@ test('PID del dron: el ejemplo cumple y las ganancias malas fallan por su motivo
   const { default: cap } = await import('../manual/cartuchos/modulo7_tema3.js'), r = cap.retos[2];
   for (let i = 0; i < 60; i++) { const d = r.generar(Math.random), v = r.ejemplo(d), ok = r.evaluar(d, v); assert.ok(ok.ok, JSON.stringify(d) + ok.texto); const t = r.malos(d).map((w) => r.evaluar(d, { ...v, ...w })); for (const q of t) assert.ok(!q.ok); assert.equal(r.evaluar(d, { p: -5, i: 1, d: 1 }).tipo, 'cae'); }
 });
+
+test('Ladder: solo una combinación de contactos pasa todas las pruebas', async () => {
+  const { default: cap } = await import('../manual/cartuchos/modulo8_tema3.js'), r = cap.retos[2], ac = ['a', 'c'];
+  for (const p of ['NC', 'NA']) for (const t of ['NC', 'NA']) { const d = { p, t, q: 'una banda' }, s = r.resolver(d); let n = 0; for (const a of ac) for (const b of ac) for (const c of ac) for (const k of ac) if (r.evaluar(d, { s: a, p: b, t: c, k }).ok) n++; assert.equal(n, 1, JSON.stringify(d)); assert.ok(r.evaluar(d, s).ok); }
+});

@@ -28,7 +28,6 @@ export default {
     'límite de fatiga': { t: 'Límite de fatiga (Se)', s: 'En los aceros, un esfuerzo repetido por debajo del cual la pieza duraría sin límite práctico.', a: 'El ritmo al que puedes caminar todo el día sin agotarte.', d: li(30, 90, 200, 90, 'k', 2) + li(30, 90, 30, 10, 'k', 2) + li(35, 20, 120, 62, 'c', 4) + li(120, 62, 200, 62, 'c', 4) + tx(150, 55, 'Se', 'o') },
     'carga crítica': { t: 'Carga crítica (Pcr)', s: 'La compresión exacta a la que una columna recta salta hacia un lado.', a: 'El instante en que una regla que empujas de punta se arquea.', d: li(80, 10, 80, 90, 'k', 4) + '<path d="M150 10 Q185 50 150 90" class="o" fill="none" stroke-width="4"/>' + fl(80, 0, 80, 9, 'c') },
     esbeltez: { t: 'Esbeltez (Le/r)', s: 'Qué tan larga y flaca es una columna. Cuanto mayor, más fácil se arquea.', a: 'Un espagueti contra un trozo de tiza.', d: li(70, 5, 70, 95, 'c', 3) + li(150, 55, 150, 95, 'o', 18) },
-    'esfuerzo de Von Mises': { t: 'Esfuerzo de Von Mises', s: 'Un solo número que resume tracción, flexión y torsión juntas, para compararlo con Sy.', a: 'La nota final de un curso: junta varias calificaciones en una.', d: fl(20, 30, 80, 45, 'c', 'σ') + fl(20, 75, 80, 58, 'c', 'τ') + fl(130, 52, 195, 52, 'o', 'σ′') + tx(100, 58, '=') },
   },
   temas: [
     { id: 'kt', n: '3.1', t: 'Donde se amontona el esfuerzo', pasos: [

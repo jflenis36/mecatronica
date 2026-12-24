@@ -28,7 +28,7 @@ ${L.retos?.length ? `<div class="lab-r"><h4>Desafíos</h4><ul>${L.retos.map((r, 
   const para = () => { anda = false; const b = $('[data-l=anda]'); if (b) b.textContent = 'Continuar'; }, arranca = () => { if (L.fin?.(s, p, c)) rehaz(true); anda = true; $('[data-l=anda]').textContent = 'Pausar'; };
   function pinta(t) {
     if (S) { S.K.cuadro((K) => L.dib(K, s, p, c)); S.pinta(); } else if (g) { g.limpia(); L.pinta(g, s, p, c); }
-    if (tiempo) $('.reloj').textContent = `t = ${fmt(s.t, s.t >= 100 ? 0 : L.dec ?? (L.h < 1e-4 ? 'e2' : 2))} s`;
+    if (tiempo) $('.reloj').textContent = `t = ${L.dec === 'e2' || L.h < 1e-4 ? (s.t < 1e-3 ? `${fmt(s.t * 1e6, 1)} µs` : s.t < 1 ? `${fmt(s.t * 1e3, 2)} ms` : `${fmt(s.t, 2)} s`) : `${fmt(s.t, s.t >= 100 ? 0 : L.dec ?? 2)} s`}`;
     if (t - ultLect < 90 && anda) return; ultLect = t;
     const V = L.lee ? L.lee(s, p, c) : []; if (lect.children.length !== V.length) lect.innerHTML = V.map(() => '<div><dt></dt><dd></dd></div>').join(''); V.forEach(([a, v, u, d], i) => { const [x, y] = lect.children[i].children, h = `${typeof v === 'number' ? fmt(v, d) : esc(v)}${u ? ` <small>${esc(u)}</small>` : ''}`; if (x.dataset.a !== a) { x.innerHTML = linea(a); x.dataset.a = a; } if (y.dataset.h !== h) { y.innerHTML = h; y.dataset.h = h; } });
     const G = []; let j = 1; for (const q of L.tiempo ?? []) { const T = q.T ?? 10, t1 = Math.max(T, s.t), t0 = t1 - T, H = hist.filter((r) => r[0] >= t0 - 1e-9), b = j; G.push({ t: `${q.t}${q.u ? ` (${q.u})` : ''}`, x: 'tiempo (s)', s: q.y.map((y, i) => [H.map((r) => [r[0], r[b + i]]), y[0], y[2], y[3]]), lim: [t0, t1, q.lim?.[0], q.lim?.[1]] }); j += q.y.length; } if (L.graf) G.push(...L.graf(s, p, c));

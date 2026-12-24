@@ -33,6 +33,9 @@ $$ \Delta\mathbf q=J^+\mathbf e+(I-J^+J)\,\mathbf z $$ # z: lo que te gustaría 
 ## Elegir una solución
 Descarta las que violan límites o chocan. De las que quedan, la **más cercana** a la postura actual, ponderando más los ejes grandes. Nunca saltes de una rama a otra a mitad de una trayectoria: el brazo daría un latigazo.
 
+## ¿Fórmula o iteración?
+La fórmula cerrada es instantánea, da **todas** las soluciones y nunca falla en converger; pero exige una geometría amable y no admite condiciones extra. La iteración sirve para cualquier robot y acepta límites, obstáculos y preferencias, a cambio de dar **una** solución que depende del punto de partida. Muchos sistemas usan las dos: la fórmula para arrancar y la iteración para refinar con el modelo calibrado.
+
 ## Comprobar siempre
 Pasa el resultado por la cinemática **directa**. Es barato y no perdona errores.
 !uso ¦atan2¦, nunca ¦acos¦ ni ¦atan¦: distingue cuadrantes y no se vuelve impreciso cerca de 0 y 180°.`,
@@ -49,7 +52,7 @@ $$ D=\frac{350^2+200^2-300^2-250^2}{2\cdot300\cdot250}={{D:4}}\ \Rightarrow\ \th
 | B | {{u1:1}}° | {{u2:1}}° | {{h2:0}} mm |
 **Comprobación.** A en la directa: ({{cx:1}}, {{cy:1}}) ✓.
 **¿Cuál?** La A pone el codo por **debajo** del hombro: si el brazo está sobre una mesa, choca. Se elige la B.
-**¿Y si el objetivo fuera (560, 0)?** $D>1$: inalcanzable. El programa debe decirlo, no devolver ¦NaN¦ a los motores.
+**¿Y si el objetivo fuera (560, 0)?** $D>1$: inalcanzable. El programa debe decirlo, no mandar a los motores un número inválido.
 **Interpretación.** La matemática da todas las soluciones; escoger necesita saber del mundo.` },
 lab: ['manipulador', { m: 'inv', x: 0.5, y: 0.15, z: 0.35, pit: 180, ma: true }, ['Cambia entre codo arriba y codo abajo con la misma pose.', 'Aleja el objetivo hasta que no llegue: ¿qué entrega el método amortiguado?', 'Mueve el objetivo despacio junto a una singularidad y mira las articulaciones.']],
 ej: [

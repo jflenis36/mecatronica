@@ -1,0 +1,32 @@
+// Lienzo 2D en coordenadas del problema, con la paleta del tema activo. Lo usan los laboratorios planos.
+export function paleta(el) { const s = getComputedStyle(el), v = (n) => s.getPropertyValue(n).trim(); return { fondo: v('--lienzo'), tinta: v('--tinta'), suave: v('--suave'), linea: v('--linea'), a: v('--s1'), b: v('--s2'), c: v('--s3'), d: v('--s4'), bien: v('--bien'), mal: v('--mal'), marca: v('--marca'), metal: v('--metal'), papel: v('--bg') }; }
+export function crearLienzo(caja) {
+  const cv = document.createElement('canvas'); cv.className = 'lienzo2d'; caja.prepend(cv); const x = cv.getContext('2d'); let C = paleta(caja), s = 1, ox = 0, oy = 0, W = 0, H = 0; const F = '"Barlow Semi Condensed",system-ui,sans-serif';
+  const col = (c) => C[c] ?? c ?? C.tinta, px = (a) => ox + a * s, py = (b) => oy - b * s;
+  const g = {
+    cv, ctx: x, get C() { return C; }, get s() { return s; }, get W() { return W; }, get H() { return H; }, px, py, inv: (a, b) => [(a - ox) / s, (oy - b) / s],
+    // Prepara el cuadro: región [x0, y0, x1, y1] visible, escala igual en ambos ejes, y hacia arriba.
+    vista(x0, y0, x1, y1, m = 14) { const u = Math.max(10, W - 2 * m), v = Math.max(10, H - 2 * m); s = Math.min(u / (x1 - x0), v / (y1 - y0)); ox = W / 2 - (s * (x0 + x1)) / 2; oy = H / 2 + (s * (y0 + y1)) / 2; g.reg = [(0 - ox) / s, (oy - H) / s, (W - ox) / s, oy / s]; },
+    limpia() { const d = Math.min(devicePixelRatio || 1, 2); W = caja.clientWidth; H = caja.clientHeight; if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); } x.setTransform(d, 0, 0, d, 0, 0); x.fillStyle = C.fondo; x.fillRect(0, 0, W, H); x.lineCap = x.lineJoin = 'round'; x.globalAlpha = 1; },
+    color() { C = paleta(caja); },
+    rejilla(p = 1, c = 'linea') { const [a, b, u, v] = g.reg; x.strokeStyle = col(c); x.lineWidth = 1; x.beginPath(); for (let i = Math.ceil(a / p) * p; i <= u; i += p) { x.moveTo(px(i), 0); x.lineTo(px(i), H); } for (let j = Math.ceil(b / p) * p; j <= v; j += p) { x.moveTo(0, py(j)); x.lineTo(W, py(j)); } x.globalAlpha = 0.6; x.stroke(); x.globalAlpha = 1; },
+    ejes(tx = 'x', ty = 'y') { const [a, b, u, v] = g.reg; g.linea([[a, 0], [u, 0]], 'suave', 1.2); g.linea([[0, b], [0, v]], 'suave', 1.2); g.texto(u - 12 / s, 12 / s, tx, { c: 'suave', al: 'right' }); g.texto(10 / s, v - 14 / s, ty, { c: 'suave', al: 'left' }); },
+    linea(P, c = 'tinta', w = 2, d = null) { if (P.length < 2) return; x.strokeStyle = col(c); x.lineWidth = w; x.setLineDash(d ?? []); x.beginPath(); P.forEach(([a, b], i) => (i ? x.lineTo(px(a), py(b)) : x.moveTo(px(a), py(b)))); x.stroke(); x.setLineDash([]); },
+    poli(P, f = 'a', o = 1, c = null, w = 2) { x.beginPath(); P.forEach(([a, b], i) => (i ? x.lineTo(px(a), py(b)) : x.moveTo(px(a), py(b)))); x.closePath(); if (f) { x.globalAlpha = o; x.fillStyle = col(f); x.fill(); x.globalAlpha = 1; } if (c) { x.strokeStyle = col(c); x.lineWidth = w; x.stroke(); } },
+    rect(a, b, w, h, f = 'a', o = 1, c = null, lw = 2) { g.poli([[a, b], [a + w, b], [a + w, b + h], [a, b + h]], f, o, c, lw); },
+    circ(a, b, r, f = 'a', o = 1, c = null, w = 2) { x.beginPath(); x.arc(px(a), py(b), Math.max(0.5, r * s), 0, 7); if (f) { x.globalAlpha = o; x.fillStyle = col(f); x.fill(); x.globalAlpha = 1; } if (c) { x.strokeStyle = col(c); x.lineWidth = w; x.stroke(); } },
+    punto(a, b, c = 'a', r = 4.5) { g.circ(a, b, r / s, c, 1, 'fondo', 2); },
+    arco(a, b, r, p, q, c = 'tinta', w = 2) { x.strokeStyle = col(c); x.lineWidth = w; x.beginPath(); x.arc(px(a), py(b), r * s, -p, -q, q > p); x.stroke(); },
+    elipse(a, b, u, v, th, c = 'a', w = 2, o = 0.12) { x.beginPath(); x.ellipse(px(a), py(b), Math.max(0, u * s), Math.max(0, v * s), -th, 0, 7); x.globalAlpha = o; x.fillStyle = col(c); x.fill(); x.globalAlpha = 1; x.strokeStyle = col(c); x.lineWidth = w; x.stroke(); },
+    texto(a, b, t, { c = 'tinta', al = 'center', t: tam = 14, w = 500, fondo = false, mono = false } = {}) { x.font = `${w} ${tam}px ${mono ? '"JetBrains Mono",monospace' : F}`; x.textAlign = al; x.textBaseline = 'middle'; const X = px(a), Y = py(b); if (fondo) { const m = x.measureText(t).width; x.fillStyle = C.fondo; x.globalAlpha = 0.86; x.fillRect(X - (al === 'center' ? m / 2 : al === 'right' ? m : 0) - 3, Y - tam * 0.65, m + 6, tam * 1.3); x.globalAlpha = 1; } x.fillStyle = col(c); x.fillText(t, X, Y); },
+    flecha(a, b, u, v, c = 'a', t = '', w = 3) { const L = Math.hypot(u, v) * s; if (L < 2) return; const an = Math.atan2(-v, u), X = px(a + u), Y = py(b + v), h = Math.min(12, L * 0.5); x.strokeStyle = x.fillStyle = col(c); x.lineWidth = w; x.beginPath(); x.moveTo(px(a), py(b)); x.lineTo(X - h * 0.8 * Math.cos(an), Y - h * 0.8 * Math.sin(an)); x.stroke(); x.beginPath(); x.moveTo(X, Y); x.lineTo(X - h * Math.cos(an - 0.42), Y - h * Math.sin(an - 0.42)); x.lineTo(X - h * Math.cos(an + 0.42), Y - h * Math.sin(an + 0.42)); x.fill(); if (t) g.texto(a + u + (14 / s) * Math.cos(-an), b + v + (12 / s) * Math.sin(-an), t, { c: 'tinta', w: 600, fondo: true }); },
+    // Imagen en grises (0 a 1) o función de color. Ocupa el rectángulo dado en coordenadas del problema.
+    imagen(I, a, b, w, h, f = null) { const t = (g._t ??= document.createElement('canvas')); t.width = I.w; t.height = I.h; const y = t.getContext('2d'), D = y.createImageData(I.w, I.h); for (let i = 0; i < I.d.length; i++) { const v = f ? f(I.d[i], i) : [I.d[i] * 255, I.d[i] * 255, I.d[i] * 255]; D.data[4 * i] = v[0]; D.data[4 * i + 1] = v[1]; D.data[4 * i + 2] = v[2]; D.data[4 * i + 3] = v[3] ?? 255; } y.putImageData(D, 0, 0); x.imageSmoothingEnabled = false; x.drawImage(t, px(a), py(b + h), w * s, h * s); },
+    // Resorte entre dos puntos.
+    resorte(a, b, u, v, n = 8, r = 0.12, c = 'metal') { const L = Math.hypot(u - a, v - b), i = (u - a) / L, j = (v - b) / L, P = [[a, b]]; for (let k = 0; k <= 2 * n; k++) { const q = 0.12 + (0.76 * k) / (2 * n), e = k === 0 || k === 2 * n ? 0 : k % 2 ? r : -r; P.push([a + (u - a) * q - j * e, b + (v - b) * q + i * e]); } P.push([u, v]); g.linea(P, c, 2.5); },
+  };
+  return g;
+}
+// Color de una escala continua de un solo tono (0 a 1), y divergente (−1 a 1) con centro neutro.
+export const tono = (v) => { const t = Math.min(1, Math.max(0, v)); return [240 - 214 * t, 245 - 150 * t, 252 - 44 * t]; };
+export const doble = (v) => { const t = Math.min(1, Math.abs(v)), B = [235, 236, 238], A = v > 0 ? [217, 72, 15] : [26, 95, 208]; return B.map((b, i) => b + (A[i] - b) * t); };

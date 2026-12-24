@@ -1,6 +1,6 @@
 // API de dibujo para los cartuchos. Coordenadas de ingeniería: x derecha, y al fondo, z arriba; z = 0 es la página.
 // Cada figura lleva una clave. Se crea una vez, se actualiza en cada instante y se oculta si el paso deja de pedirla.
-import { THREE, C } from './taller.js';
+import { THREE, C } from './piezas3d.js';
 export const a3 = ([x, y, z]) => [x, z, -y];
 // Escala de esfuerzo: azul, cian, verde, amarillo, rojo.
 const nivel = (c, s) => c.setHSL(0.62 * (1 - Math.min(1, Math.max(0, s))), 0.85, 0.5);

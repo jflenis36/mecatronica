@@ -1,0 +1,33 @@
+// Portada: el robot se va encendiendo a medida que se domina cada etapa.
+import { A, esc, est, estTxt, dominada, barra, enlaceLec } from '../ctx.js';
+import { ETAPAS, LEC, TODAS } from '../../contenido/curriculo.js';
+import { pendientes } from '../../nucleo/dominio.js';
+import { LABS } from '../../labs/indice.js';
+export const avance = (L) => { const n = L.filter((l) => dominada(l.id)).length; return [n / L.length, `${n} de ${L.length} dominadas`]; };
+// Plano del robot: cada pieza pertenece a una etapa.
+const P = {
+  1: ['M40 520H960M60 520V60M60 60l-7 14M60 60l7 14M960 520l-14-7M960 520l-14 7M120 520v8M200 520v8M280 520v8M720 520v8M800 520v8M880 520v8M52 440h8M52 360h8M52 280h8M52 200h8M52 120h8', 'M60 520C160 300 250 180 330 178', [74, 40], 'start'],
+  2: ['M318 408h330q14 0 14 14v46q0 14-14 14H318q-14 0-14-14v-46q0-14 14-14zM596 408V372h66v36M612 352L664 214L700 226L650 362M690 196L812 222L806 254L694 236', '', [676, 392], 'start'],
+  3: ['M322 424h92v44h-92zM414 436h7v20h-7M340 424v44M358 424v44M376 424v44M394 424v44M421 446h28', '', [286, 566], 'middle'],
+  4: ['M450 420h84v52h-84zM474 432h36v28h-36zM462 420v-7M478 420v-7M494 420v-7M510 420v-7M526 420v-7M462 472v7M478 472v7M494 472v7M510 472v7M526 472v7', '', [505, 566], 'middle'],
+  5: ['M376 482a38 38 0 1 0 .1 0zM600 482a38 38 0 1 0 .1 0zM376 508a12 12 0 1 0 .1 0zM600 508a12 12 0 1 0 .1 0zM630 328a28 28 0 1 0 .1 0zM682 186a26 26 0 1 0 .1 0zM812 220a19 19 0 1 0 .1 0z', '', [748, 566], 'middle'],
+  6: ['M828 246l34 14M856 246l40-10l26 14M856 276l28 18l28-8M900 256h22v22h-22zM862 238v44', 'M612 340a72 72 0 0 1 74-60M700 150a70 70 0 0 1 60 34', [800, 160], 'middle'],
+  7: ['M368 408V282M356 250h92v32h-92zM372 266a9 9 0 1 0 .1 0M412 250v-16h28v16M406 234h40', 'M356 262L150 170M356 270L150 372M250 212a90 90 0 0 0-12 118M300 236a50 50 0 0 0-6 66', [172, 118], 'middle'],
+  8: ['M560 408V320M552 320h16', 'M536 300a34 34 0 0 1 48 0M522 284a54 54 0 0 1 76 0M508 268a74 74 0 0 1 104 0', [546, 212], 'middle'],
+  9: ['M812 384h132v112H812zM830 480V400M830 480h98', 'M838 470L920 410', [878, 348], 'middle'],
+};
+const AREA = { 1: [40, 480, 920, 40], 2: [300, 180, 365, 304], 3: [322, 424, 92, 44], 4: [450, 420, 84, 52], 5: [0, 0, 0, 0], 6: [828, 232, 100, 66], 7: [348, 232, 104, 54], 8: [500, 256, 120, 60], 9: [812, 384, 132, 112] };
+export const plano = () => `<svg class="plano" viewBox="0 0 1000 590" role="group" aria-label="Plano de un robot móvil con brazo. Cada parte lleva a una etapa del currículo.">${ETAPAS.filter((e) => e.n < 10).map((e) => { const [d, g, [x, y], an] = P[e.n], L = e.materias.flatMap((m) => m.lec), v = avance(L)[0], [a, b, w, h] = AREA[e.n]; return `<a href="#/etapa/${e.n}" aria-label="Etapa ${e.r}: ${esc(e.t)}, ${Math.round(v * 100)} por ciento dominado"><rect x="${a}" y="${b}" width="${w}" height="${h}" fill="transparent"/>${e.n === 9 ? '<circle cx="852" cy="462" r="4" class="re"/><circle cx="876" cy="438" r="4" class="re"/><circle cx="898" cy="430" r="4" class="re"/>' : ''}${g ? `<path class="gu" stroke-dasharray="6 6" d="${g}"/>` : ''}<path class="re" d="${e.n === 1 ? 'M40 520h920v5H40z' : d}" fill-rule="evenodd" opacity="${(v * 0.9).toFixed(2)}"/><path class="bl" d="${d}"/><text x="${x}" y="${y}" text-anchor="${an}">${CORTO[e.n]}</text><text class="pct" x="${x}" y="${y + 19}" text-anchor="${an}">${Math.round(v * 100)} %</text></a>`; }).join('')}</svg>`;
+const CORTO = { 1: 'Matemáticas y física', 2: 'Mecánica', 3: 'Electrónica', 4: 'Embebidos', 5: 'Actuadores y control', 6: 'Robótica', 7: 'Percepción e IA', 8: 'Software robótico', 9: 'Investigación' };
+// Lecciones listas para empezar: sin dominar y con sus prerrequisitos dominados.
+export const listas = (n = 5) => { const en = TODAS.filter((l) => est(l.id) === 'curso').sort((a, b) => (A.d.lec[b.id].ult ?? 0) - (A.d.lec[a.id].ult ?? 0)), nu = TODAS.filter((l) => est(l.id) === 'nuevo' && l.pre.every(dominada)); return [...en, ...nu].slice(0, n); };
+export default function (raiz) {
+  const u = A.d.ultima && LEC.get(A.d.ultima.id), rep = pendientes(A.d), L = listas(5), nuevo = !Object.keys(A.d.lec).length, sig = u ?? L[0];
+  const diag = Object.entries(A.d.lec).filter(([id, p]) => LEC.has(id) && p.falla && !p.falla.ok).slice(0, 3), labs = ['brazo', 'pid', 'circuito', 'oscilador', 'rutas', 'viga', 'red', 'slam'].map((id) => LABS.get(id)).filter(Boolean);
+  raiz.innerHTML = `<section class="campo heroe"><div class="dentro"><div><h1>Academia de mecatrónica y robótica</h1><p>${nuevo ? 'Cada pieza del robot es una etapa. Se llena de color cuando demuestras que la dominas, no cuando la lees.' : 'Vas armando el robot. Toca una pieza para entrar a su etapa.'}</p><div class="acc"><a class="bot" href="#/leccion/${sig.id}${u && A.d.ultima.s ? '/' + A.d.ultima.s : ''}">${u ? 'Continuar: ' : 'Empezar por: '}${esc(sig.t)}</a><a class="sec" href="#/mapa">Ver el mapa</a></div></div>${plano()}</div></section>
+<section class="banda"><div class="dos"><div><h2>Para hoy</h2>${rep.length ? `<p>${rep.length === 1 ? 'Hay una lección que toca repasar' : `Hay ${rep.length} lecciones que toca repasar`} antes de que se borre. <a href="#/repaso">Hacer el repaso</a>.</p>` : ''}<ul class="lista">${L.map((l) => `<li class="fila-l">${enlaceLec(l.id)}${estTxt(l.id)}</li>`).join('')}</ul></div>
+<div><h2>${diag.length ? 'Pendientes de diagnóstico' : 'Laboratorios'}</h2>${diag.length ? `<ul class="lista">${diag.map(([id]) => `<li class="fila-l"><a href="#/leccion/${id}/falla">${esc(LEC.get(id).t)}</a><span class="est">Sistema con falla</span></li>`).join('')}</ul>` : ''}<ul class="lista">${labs.slice(0, diag.length ? 3 : 6).map((l) => `<li class="fila-l"><a href="#/lab/${l.id}">${esc(l.t)}</a><span class="est">${esc(l.area)}</span></li>`).join('')}</ul></div></div></section>
+<section class="banda gris"><h2>Las etapas</h2><nav class="etapas">${ETAPAS.map((e) => { const [v, t] = avance(e.materias.flatMap((m) => m.lec)); return `<a href="#/etapa/${e.n}"><span class="rom">${e.r}</span><span><strong>${esc(e.t)}</strong><em>${esc(e.d)}</em></span>${barra(v, t)}</a>`; }).join('')}</nav></section>
+<section class="banda"><h2>El manual en 3D</h2><p style="max-width:42em">Los treinta capítulos originales siguen en su libro sobre la mesa de taller, con maquetas animadas paso a paso. Las lecciones que los amplían enlazan a su capítulo.</p><div class="acc"><a class="sec" href="manual/">Abrir el libro 3D</a><a class="sec" href="modulo-1-estatica/">Laboratorio de estática original</a></div></section>
+<footer class="banda pie"><p>Todo tu progreso vive en este navegador. Exporta una copia desde el <a href="#/cuaderno">Cuaderno</a> si vas a cambiar de equipo.</p></footer>`;
+}

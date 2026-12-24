@@ -1,19 +1,13 @@
 // Taller 3D: mesa, lámpara, libro físico, cámara, flechas y etiquetas. No sabe nada del contenido.
-import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-export { THREE };
+import { THREE, C, lienzo, vetas, crearPiezas, crearFlecha } from './piezas3d.js';
+export { THREE, C };
 
-export const C = { cian: 0x00a8ff, azul: 0x0062c4, ambar: 0xff7f00, alu: 0xb8c2cc, acero: 0x2f3640, cobre: 0xd35400, laton: 0xc89b3c, petroleo: 0x1b2a4a, papel: 0xf7f3e8, verde: 0x1f9d55, rojo: 0xe0322b, tinta: 0x2a2118 };
 export const suave = (t) => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x); };
 
 // ---- Texturas dibujadas ----
-function lienzo(w, h, pinta) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); pinta(x, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; t.x = x; return t; }
-const vetas = (n, fondo, tonos, fino) => lienzo(1024, 1024, (x, w, h) => {
-  x.fillStyle = fondo; x.fillRect(0, 0, w, h);
-  for (let i = 0; i < n; i++) { const y = Math.random() * h, a = 4 + Math.random() * 14, f = Math.random() * 6; x.strokeStyle = tonos[i % tonos.length]; x.globalAlpha = 0.05 + Math.random() * 0.22; x.lineWidth = fino ? 0.6 : 0.6 + Math.random() * 3; x.beginPath(); for (let k = 0; k <= w; k += fino ? w : 32) x.lineTo(k, y + (fino ? 0 : Math.sin(k / 170 + f) * a)); x.stroke(); }
-});
 const cuadricula = (x, w, h) => { x.fillStyle = '#f7f3e8'; x.fillRect(0, 0, w, h); for (let i = 0, p = 0; p <= Math.max(w, h); i++, p = i * 21) { x.strokeStyle = i % 5 ? '#e2dccb' : '#cfc6ae'; x.lineWidth = i % 5 ? 1.6 : 2.4; x.beginPath(); x.moveTo(p, 0); x.lineTo(p, h); x.moveTo(0, p); x.lineTo(w, p); x.stroke(); } };
 function engrane(x, cx, cy, r, z, giro = 0) { x.beginPath(); for (let i = 0; i < z * 4; i++) { const a = giro + (i / (z * 4)) * Math.PI * 2, q = i % 4 < 2 ? r : r * 0.84; x.lineTo(cx + q * Math.cos(a), cy + q * Math.sin(a)); } x.closePath(); x.moveTo(cx + r * 0.62, cy); x.arc(cx, cy, r * 0.62, 0, 7); x.moveTo(cx + r * 0.2, cy); x.arc(cx, cy, r * 0.2, 0, 7); for (let i = 0; i < 6; i++) { const a = giro + (i / 6) * Math.PI * 2; x.moveTo(cx + r * 0.2 * Math.cos(a), cy + r * 0.2 * Math.sin(a)); x.lineTo(cx + r * 0.62 * Math.cos(a), cy + r * 0.62 * Math.sin(a)); } x.stroke(); }
 function portada(x, w, h) {
@@ -44,28 +38,7 @@ export function crearTaller(caja, capa, plano) {
   scene.add(foco, foco.target, relleno);
 
   // ---- Materiales y piezas ----
-  const cepillo = vetas(900, '#ffffff', ['#8f979e', '#dfe5ea'], true);
-  const M = {
-    alu: new THREE.MeshStandardMaterial({ color: C.alu, metalness: 0.72, roughness: 0.4, map: cepillo }), acero: new THREE.MeshStandardMaterial({ color: C.acero, metalness: 0.7, roughness: 0.42 }),
-    pulido: new THREE.MeshStandardMaterial({ color: 0xd8dde2, metalness: 0.9, roughness: 0.2 }), cobre: new THREE.MeshStandardMaterial({ color: C.cobre, metalness: 0.55, roughness: 0.36 }), laton: new THREE.MeshStandardMaterial({ color: C.laton, metalness: 0.7, roughness: 0.32 }),
-    goma: new THREE.MeshStandardMaterial({ color: 0x15181c, roughness: 0.85 }), petroleo: new THREE.MeshStandardMaterial({ color: C.petroleo, roughness: 0.7 }), papel: new THREE.MeshStandardMaterial({ color: C.papel, roughness: 0.95 }),
-  };
-  // Colores de las bandas de las resistencias, del 0 al 9; beige: cuerpo.
-  [0x15130f, 0x6b3410, 0xd0201c, 0xf07010, 0xf2c200, 0x1c8a3c, 0x1f4fc4, 0x7b3fb0, 0x8a8f96, 0xf4f4f0].forEach((c, i) => (M['b' + i] = new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 }))); M.beige = new THREE.MeshStandardMaterial({ color: 0xd9b985, roughness: 0.75 }); M.apagado = new THREE.MeshStandardMaterial({ color: 0xa9b3bb, roughness: 0.35 });
-  for (const c of ['verde', 'rojo', 'ambar', 'cian']) M[c] = new THREE.MeshStandardMaterial({ color: C[c], emissive: C[c], emissiveIntensity: 0.55, roughness: 0.5 });
-  const pon = (p, geo, m, [x, y, z] = [0, 0, 0]) => { const q = new THREE.Mesh(geo, typeof m === 'string' ? M[m] : m); q.position.set(x, y, z); q.castShadow = q.receiveShadow = true; p.add(q); return q; };
-  const pz = {
-    M, pon,
-    caja: (p, m, [a, b, c], pos) => pon(p, new THREE.BoxGeometry(a, b, c), m, pos),
-    cil: (p, m, r, h, pos, eje = 'y', r2 = r) => { const q = pon(p, new THREE.CylinderGeometry(r2, r, h, 32), m, pos); if (eje === 'x') q.rotation.z = Math.PI / 2; if (eje === 'z') q.rotation.x = Math.PI / 2; return q; },
-    domo: (p, m, r, pos) => { pon(p, new THREE.CircleGeometry(r, 32), m, pos).rotation.x = Math.PI / 2; return pon(p, new THREE.SphereGeometry(r, 32, 14, 0, Math.PI * 2, 0, Math.PI / 2), m, pos); },
-    bola: (p, m, r, pos) => pon(p, new THREE.SphereGeometry(r, 28, 18), m, pos),
-    aro: (p, m, r, g, pos, arco = Math.PI * 2) => pon(p, new THREE.TorusGeometry(r, g, 10, 36, arco), m, pos),
-    // Placa de contorno libre (puntos en x-y), grosor b y agujeros [x, y, radio] o listas de puntos.
-    placa: (p, m, pts, b, pos, huecos = []) => { const f = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))); for (const h of huecos) { const q = new THREE.Path(); if (typeof h[0] === 'number') q.absarc(h[0], h[1], h[2], 0, Math.PI * 2, true); else q.setFromPoints(h.map(([x, y]) => new THREE.Vector2(x, y))); f.holes.push(q); } const g = new THREE.ExtrudeGeometry(f, { depth: b, bevelEnabled: false, curveSegments: 20 }); g.translate(0, 0, -b / 2); return pon(p, g, m, pos); },
-    grupo: (p, pos = [0, 0, 0]) => { const g = new THREE.Group(); g.position.set(...pos); p.add(g); return g; },
-  };
-
+  const { M, pon, pz } = crearPiezas();
   // ---- Mesa y herramientas ----
   const madera = vetas(420, '#3b2a1e', ['#1f140c', '#5a402c', '#2a1c12']); madera.wrapS = madera.wrapT = THREE.RepeatWrapping; madera.repeat.set(3, 3);
   const mesa = new THREE.Mesh(new THREE.PlaneGeometry(90, 70), new THREE.MeshStandardMaterial({ map: madera, roughness: 0.55, color: 0xffffff })); mesa.rotation.x = -Math.PI / 2; mesa.receiveShadow = true; scene.add(mesa);
@@ -123,7 +96,6 @@ export function crearTaller(caja, capa, plano) {
   const lectura = () => (estrecho() ? ajusta([0, 1, 0.12], [...esq(-HX), ...esq(0)], [5, 5, 8, 66]) : ajusta([0, 0.87, 0.5], [...esq(-HX), ...esq(HX), P3(HX * 0.75, SUP + 2.2, -1.5)], [12, 12, 8, 14]));
   const maqueta = (v) => { const f = ([x, y, z]) => [CX + x * ESC, SUP + (y - 1.1) * ESC, CZ + z * ESC]; return { ...v, mira: f(v.mira), desde: f(v.desde) }; };
   const LUGARES = [[0, 0], [0, -1], [0, 1], [1, 0], [-1, 0], [1, -1], [-1, -1], [1, 1], [-1, 1], [0, -2], [0, 2], [2, 0], [-2, 0]];
-  const mFl = {};
   const api = {
     sucio: true, abierto: false, pz, quieto, get raiz() { return raiz; }, anima, dom: caja, estrecho, lectura, maqueta, tieneVista: () => !!vista,
     // En la vista de lectura la cámara no se mueve: la maqueta gira sobre la hoja hasta mostrar el lado que pide el paso.
@@ -136,11 +108,7 @@ export function crearTaller(caja, capa, plano) {
     volar(v, dur = 1.2) { if (quieto.matches || !vista) return api.vista(v); const p = cam.position.clone(), m = orb.target.clone(); vista = v; encuadrar(); vuelo = { t: 0, dur, p, m, P: cam.position.clone(), M: orb.target.clone() }; cam.position.copy(p); orb.target.copy(m); },
     limpiar() { raiz.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); scene.remove(raiz); raiz = nuevaRaiz(); capa.replaceChildren(); etiquetas = []; api.sucio = true; },
     etiqueta(clase = '') { const el = document.createElement('span'); el.className = clase; capa.append(el); const e = { el, pos: new THREE.Vector3(), texto(t) { if (el.textContent !== t) el.textContent = t; el.hidden = !t; } }; etiquetas.push(e); return e; },
-    flecha(color) {
-      const m = (mFl[color] ??= new THREE.MeshBasicMaterial({ color, toneMapped: false })), g = pz.grupo(raiz), palo = pon(g, new THREE.CylinderGeometry(0.065, 0.065, 1, 14), m), punta = pon(g, new THREE.ConeGeometry(0.18, 0.42, 22), m), et = api.etiqueta(), d = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
-      palo.receiveShadow = punta.receiveShadow = false; et.el.style.setProperty('--c', '#' + new THREE.Color(color).getHexString());
-      return { poner(o, dir, largo, texto) { const ver = largo > 0.05; g.visible = ver; et.texto(ver ? texto : ''); if (!ver) return; d.set(...dir).normalize(); g.position.set(...o); g.quaternion.setFromUnitVectors(Y, d); const cab = Math.min(0.42, largo * 0.5); palo.scale.set(1, largo - cab, 1); palo.position.y = (largo - cab) / 2; punta.scale.setScalar(cab / 0.42); punta.position.y = largo - cab / 2; et.pos.set(...o).addScaledVector(d, largo + 0.3); }, quitar() { g.visible = false; et.texto(''); } };
-    },
+    flecha: (color) => crearFlecha(raiz, pz, api.etiqueta, color),
     pintaPortada,
     imprimir(num, titulo) { for (const [t, izq] of [[tIzq, 1], [tDer, 0]]) { const x = t.x; cuadricula(x, 832, 1134); const s = x.createLinearGradient(izq ? 832 : 0, 0, izq ? 700 : 132, 0); s.addColorStop(0, '#8d7b5a88'); s.addColorStop(1, '#8d7b5a00'); x.fillStyle = s; x.fillRect(0, 0, 832, 1134); x.fillStyle = '#1b2a4a'; x.textAlign = izq ? 'left' : 'right'; x.font = '600 40px "Cormorant Garamond", Georgia, serif'; x.fillText(izq ? titulo : num, izq ? 48 : 784, 66); x.fillStyle = '#c89b3c'; x.fillRect(48, 86, 736, 3); t.needsUpdate = true; } api.sucio = true; },
     async abrir() { if (api.abierto) return; api.abierto = true; await anima(2.3, (t) => { const a = suave(t / 0.75), b = suave((t - 0.22) / 0.78); pivT.rotation.z = a * Math.PI; pivT.position.y = 1.08 + (0.06 - 1.08) * a; pivM.rotation.z = b * Math.PI; lomo.scale.y = 1 - 0.86 * a; lomo.position.y = 0.57 - 0.49 * a; libro.position.x = (-W / 2) * (1 - b); }); },

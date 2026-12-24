@@ -2,7 +2,7 @@
 export const MODULOS = [
   { n: 1, t: 'Física Mecánica y Estática', d: 'Fuerzas, vectores, equilibrio, momentos y fricción.', caps: [
     { id: 'm1c1', t: 'Bases y Vectores 2D/3D', carga: () => import('./modulo1_tema1.js') }, { id: 'm1c2', t: 'Cables y Poleas', carga: () => import('./modulo1_tema2.js') },
-    { id: 'm1c3', t: 'Momentos', carga: () => import('./modulo1_tema3.js') }, { id: 'm1c4', t: 'Centro de Masa', carga: () => import('./modulo1_tema4.js') }, { id: 'm1c5', t: 'Fricción' }] },
+    { id: 'm1c3', t: 'Momentos', carga: () => import('./modulo1_tema3.js') }, { id: 'm1c4', t: 'Centro de Masa', carga: () => import('./modulo1_tema4.js') }, { id: 'm1c5', t: 'Fricción', carga: () => import('./modulo1_tema5.js') }] },
   { n: 2, t: 'Resistencia de Materiales y Optimización Topológica', d: 'Esfuerzo, deformación, factor de seguridad, pandeo y estructuras ligeras.', caps: [{ t: 'Esfuerzo y deformación' }, { t: 'Flexión y torsión' }, { t: 'Concentración de esfuerzos y pandeo' }, { t: 'Optimización topológica' }] },
   { n: 3, t: 'Cinemática y Diseño de Máquinas', d: 'Mecanismos, engranajes, transmisiones, rodamientos y tolerancias.', caps: [{ t: 'Grados de libertad y eslabonamientos' }, { t: 'Engranajes' }, { t: 'Poleas y husillos' }, { t: 'Rodamientos, ajustes y sobre-restricción' }] },
   { n: 4, t: 'CAD, FEA e Impresión 3D', d: 'Modelado paramétrico, simulación y piezas impresas funcionales.', caps: [{ t: 'CAD paramétrico' }, { t: 'Elementos finitos' }, { t: 'Diseño para impresión 3D' }, { t: 'Materiales e insertos' }] },

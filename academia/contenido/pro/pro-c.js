@@ -33,12 +33,12 @@ if (temp == 0.1f) {}         // nunca compares flotantes con ==
 Medir tiempo con ¦millis()¦: ¦(uint32_t)(ahora - antes) >= 1000¦ funciona aun cuando el contador da la vuelta a los 49,7 días. ¦ahora >= antes + 1000¦ no.
 
 ## Operar con bits
-| Acción | Código |
-|-|-|
-| poner el bit n | ¦r ¦ (1u << n)¦ con OR |
-| borrar | ¦r & ~(1u << n)¦ |
-| invertir | ¦r ^ (1u << n)¦ |
-| leer | ¦(r >> n) & 1u¦ |
+:::c
+r |=  (1u << n);     // poner el bit n en 1
+r &= ~(1u << n);     // ponerlo en 0
+r ^=  (1u << n);     // invertirlo
+b = (r >> n) & 1u;   // leerlo
+:::
 $$ r_{nuevo}=(r\ \&\ \sim m)\ |\ (v\ll n) $$ # Escribir un campo: primero se borra con la máscara m, luego se coloca el valor.
 
 ## Funciones y ámbito

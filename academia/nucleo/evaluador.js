@@ -18,7 +18,7 @@ export function fmt(v, dec) {
   const n = dec_ ?? (a === 0 || abs(v - round(v)) < 1e-9 * max(1, a) ? 0 : a >= 100 ? 1 : a >= 10 ? 2 : a >= 1 ? 3 : Math.min(6, 3 - floor(log10(a)) - 1 + 0)); let s = v.toFixed(n); if (dec_ === undefined && s.includes('.')) s = s.replace(/\.?0+$/, ''); return (Number(s) === 0 ? s.replace('-', '') : s).replace('.', ',').replace('-', '−');
 }
 // Sustituye {{nombre}} o {{nombre:decimales}} por valores de los objetos dados.
-export const rellena = (t, ...o) => { const v = Object.assign({}, ...o); return t.replace(/\{\{([^{}:]+)(?::([^{}]+))?\}\}/g, (_, k, d) => { const x = k.trim() in v ? v[k.trim()] : undefined; return x === undefined ? `¿${k}?` : fmt(x, d); }); };
+export const rellena = (t, ...o) => { const v = Object.assign({}, ...o); return t.replace(/\{\{([^{}:]+)(?::([^{}]+))?\}\}/g, (_, k, d) => { const x = k.trim() in v ? v[k.trim()] : undefined; return x === undefined ? `⟦${k}⟧` : fmt(x, d); }); };
 // Generador para enunciados: r.e(a, b, paso), r.de(lista), r.n(media, s).
 export function dado(semilla = floor(Math.random() * 2 ** 31)) { const r = azar(semilla); return Object.assign(() => r(), { e: (a, b, p = 1) => { const n = round((b - a) / p); return Number((a + p * floor(r() * (n + 1))).toFixed(10)); }, de: (l) => l[floor(r() * l.length)], n: r.normal, semilla }); }
 export const baraja = (l, r = Math.random) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };

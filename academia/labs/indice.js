@@ -101,6 +101,35 @@ const C = {
     ['cuadrupedo', 'Marcha de un cuadrúpedo', 'Coordinar cuatro patas sin caerse.'],
     ['humanoide', 'Equilibrio bípedo', 'Dónde poner el pie para no caer.'],
   ],
+  'Percepción, navegación e inteligencia': [
+    ['filtro', 'Filtros digitales', 'Quitar ruido y pagar el precio en retraso.'],
+    ['espectro', 'Análisis de vibración', 'Leer en el espectro qué le pasa a una máquina.'],
+    ['imagen', 'Visión clásica', 'Del ruido a cinco objetos medidos.'],
+    ['camara', 'Modelo de cámara', 'Del mundo en metros a la imagen en píxeles.'],
+    ['estereo', 'Visión estéreo', 'Medir distancia con dos cámaras y conocer su error.'],
+    ['lidar', 'Mapa con LiDAR', 'Cada rayo suma evidencia de pared o de espacio libre.'],
+    ['odometria', 'Odometría', 'Por qué contar vueltas de rueda no basta.'],
+    ['kalman', 'Filtro de Kalman', 'La mejor mezcla entre lo que esperas y lo que mides.'],
+    ['localiza', 'Localización con partículas', 'Cientos de hipótesis que el sensor va descartando.'],
+    ['slam', 'SLAM', 'Hacer el mapa y ubicarse en él al mismo tiempo.'],
+    ['rutas', 'Planificación de rutas', 'Dibuja obstáculos y compara cinco algoritmos.'],
+    ['obstaculos', 'Evitar obstáculos', 'Campos potenciales contra ventana dinámica.'],
+    ['ml', 'Clasificar y agrupar', 'Sobreajuste, umbral y matriz de confusión.'],
+    ['red', 'Entrena una red neuronal', 'Mira cómo dobla su frontera de decisión.'],
+    ['refuerzo', 'Aprendizaje por refuerzo', 'Un agente que aprende solo por premio y castigo.'],
+  ],
+  'Software, industria y sistemas': [
+    ['rosgrafo', 'Nodos y mensajes de ROS 2', 'Colas, pérdidas y la edad de los datos.'],
+    ['plc', 'PLC en Ladder', 'Tres procesos con su programa ejecutándose.'],
+    ['grafcet', 'GRAFCET', 'Una secuencia con ramas simultáneas, etapa por etapa.'],
+    ['seguridad', 'Celda segura', 'Distancia de protección y fallos peligrosos por hora.'],
+    ['enjambre', 'Enjambre de robots', 'Consenso, formación y bandada sin jefe.'],
+  ],
+  Investigación: [
+    ['hipotesis', 'Prueba de hipótesis', 'Repite un experimento 400 veces y mira bailar el valor p.'],
+    ['validacion', 'Validar un modelo', 'Simulación contra ensayo, con su incertidumbre.'],
+    ['comparar', 'Comparación honesta', 'Semillas, intervalos y la trampa de la mejor corrida.'],
+  ],
 };
 export const LABS = new Map(), AREAS = Object.keys(C);
 for (const [area, L] of Object.entries(C)) for (const [id, t, d] of L) LABS.set(id, { id, t, d, area, carga: () => import(`./${id}.js`).then((m) => m.default) });

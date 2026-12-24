@@ -28,3 +28,8 @@ test('histéresis: a igual ángulo, quieto no arranca pero en movimiento sigue',
   assert.ok(f.friccion(10, 20, 0.45, 0.3, 1).a > 0);
 });
 test('velocidad constante cuando tan θ = μk', () => cerca(f.friccion(5, f.deg(Math.atan(0.3)), 0.45, 0.3, 1).a, 0));
+
+test('PID del dron: el ejemplo cumple y las ganancias malas fallan por su motivo', async () => {
+  const { default: cap } = await import('../manual/cartuchos/modulo7_tema3.js'), r = cap.retos[2];
+  for (let i = 0; i < 60; i++) { const d = r.generar(Math.random), v = r.ejemplo(d), ok = r.evaluar(d, v); assert.ok(ok.ok, JSON.stringify(d) + ok.texto); const t = r.malos(d).map((w) => r.evaluar(d, { ...v, ...w })); for (const q of t) assert.ok(!q.ok); assert.equal(r.evaluar(d, { p: -5, i: 1, d: 1 }).tipo, 'cae'); }
+});

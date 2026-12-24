@@ -56,6 +56,7 @@ export function crearTaller(caja, capa, plano) {
     M, pon,
     caja: (p, m, [a, b, c], pos) => pon(p, new THREE.BoxGeometry(a, b, c), m, pos),
     cil: (p, m, r, h, pos, eje = 'y', r2 = r) => { const q = pon(p, new THREE.CylinderGeometry(r2, r, h, 32), m, pos); if (eje === 'x') q.rotation.z = Math.PI / 2; if (eje === 'z') q.rotation.x = Math.PI / 2; return q; },
+    domo: (p, m, r, pos) => { pon(p, new THREE.CircleGeometry(r, 32), m, pos).rotation.x = Math.PI / 2; return pon(p, new THREE.SphereGeometry(r, 32, 14, 0, Math.PI * 2, 0, Math.PI / 2), m, pos); },
     bola: (p, m, r, pos) => pon(p, new THREE.SphereGeometry(r, 28, 18), m, pos),
     aro: (p, m, r, g, pos, arco = Math.PI * 2) => pon(p, new THREE.TorusGeometry(r, g, 10, 36, arco), m, pos),
     grupo: (p, pos = [0, 0, 0]) => { const g = new THREE.Group(); g.position.set(...pos); p.add(g); return g; },
@@ -98,7 +99,9 @@ export function crearTaller(caja, capa, plano) {
   const anima = (dur, fn) => new Promise((ok) => { if (quieto.matches) { fn(1); api.sucio = true; ok(); } else tareas.push({ t: 0, dur, fn, ok }); });
   // La maqueta vive en la página derecha, a escala.
   const ESC = 0.64, CX = HX / 2, CZ = 0.8; let giro = 0, echada = 0;
-  const nuevaRaiz = () => { const g = pz.grupo(scene, [CX, SUP + 0.02, CZ]); g.scale.setScalar(ESC); g.rotation.set(-echada * Math.PI / 2, giro, 0); return g; };
+  // Al inclinarse, la maqueta se eleva lo justo para que su parte trasera no se hunda en el papel.
+  const posar = (g) => { const a = (echada * Math.PI) / 2; g.rotation.set(-a, giro, 0); g.position.y = SUP + 0.02 + (echada < 1 ? 0.7 * ESC * Math.sin(a) : 0); };
+  const nuevaRaiz = () => { const g = pz.grupo(scene, [CX, SUP + 0.02, CZ]); g.scale.setScalar(ESC); posar(g); return g; };
   let raiz = nuevaRaiz(), etiquetas = [], vista = null, vuelo = null; const v3 = new THREE.Vector3();
   // Las vistas de los cartuchos se midieron con un lente de 36°. Este, más largo, deforma menos el texto.
   const LENTE = Math.tan(Math.PI / 10) / Math.tan(Math.PI / 15);
@@ -121,7 +124,7 @@ export function crearTaller(caja, capa, plano) {
     sucio: true, abierto: false, pz, quieto, get raiz() { return raiz; }, anima, dom: caja, estrecho, lectura, maqueta, tieneVista: () => !!vista,
     // En la vista de lectura la cámara no se mueve: la maqueta gira sobre la hoja hasta mostrar el lado que pide el paso.
     // Con "plana", un dibujo vertical se acuesta en la página como una lámina impresa.
-    girar(v, dur = 0.7) { let a = 0; const e0 = echada, e1 = v?.plana ? 1 : 0; if (v && !e1) { const x = v.desde[0] - v.mira[0], z = v.desde[2] - v.mira[2]; a = -Math.atan2(x, z); if (Math.abs(a) < 0.25 || v.desde[1] - v.mira[1] > Math.hypot(x, z)) a = 0; } const de = giro; const pon = (t) => { giro = de + (a - de) * suave(t); echada = e0 + (e1 - e0) * suave(t); raiz.rotation.set(-echada * Math.PI / 2, giro, 0); }; if (dur && (de !== a || e0 !== e1)) anima(dur, pon); else pon(1); api.sucio = true; },
+    girar(v, dur = 0.7) { let a = 0; const e0 = echada, e1 = +(v?.plana ?? 0); if (v && e1 < 0.5) { const x = v.desde[0] - v.mira[0], z = v.desde[2] - v.mira[2]; a = -Math.atan2(x, z); if (Math.abs(a) < 0.25 || v.desde[1] - v.mira[1] > Math.hypot(x, z)) a = 0; } const de = giro; const pon_ = (t) => { giro = de + (a - de) * suave(t); echada = e0 + (e1 - e0) * suave(t); posar(raiz); }; if (dur && (de !== a || e0 !== e1)) anima(dur, pon_); else pon_(1); api.sucio = true; },
     mostrarPagina(ver) { hoja3.visible = hueco.visible = ver; api.sucio = true; },
     // Tamaño de la página en píxeles de lectura: el texto queda cerca de su tamaño real en pantalla.
     medirPagina() { const v = lectura(), w = caja.clientWidth, h = caja.clientHeight, q = new THREE.PerspectiveCamera(cam.fov, w / h || 1, 0.1, 200); q.position.set(...v.desde); q.lookAt(...v.mira); q.updateMatrixWorld(); const px = ((P3(0, SUP, 0).project(q).x - P3(-HX, SUP, 0).project(q).x) / 2) * w, a = Math.round(Math.min(560, Math.max(376, px))); hoja3.scale.setScalar(HX / (a * 2)); api.sucio = true; return { ancho: a, alto: Math.round((a * HZ) / HX) }; },

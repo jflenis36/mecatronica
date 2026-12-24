@@ -81,6 +81,7 @@ uso: R`
 - **Puertos serie:** cola circular entre interrupción y programa.
 - **Planificadores:** montículo en A* y en el RTOS.
 - **ROS:** colas de mensajes con profundidad definida.
-- **Configuración:** tabla de nombre a parámetro.`,
+- **Configuración:** tabla de nombre a parámetro.
+Para verlas llenarse y desbordarse: [Pila, cola circular y árbol](#/lab/estructura).`,
 ref: [['cormen', 'Pilas, colas, tablas hash, montículos y grafos']],
 };

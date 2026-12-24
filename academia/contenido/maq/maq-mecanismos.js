@@ -70,6 +70,7 @@ uso: R`
 - **Pinzas:** palanca acodada para apretar con poco motor.
 - **Patas de robot:** cuatro barras que alejan el motor de la rodilla.
 - **Máquinas de empaque:** levas a alta velocidad.
-- **Robots paralelos:** varios lazos cerrados a la vez.`,
+- **Robots paralelos:** varios lazos cerrados a la vez.
+Compara las leyes de subida en [Leva y seguidor](#/lab/leva).`,
 ref: [['norton', 'Mecanismos: Grashof, levas y ventaja mecánica'], ['shigley', 'Máquinas y mecanismos: consulta'], ['mtm', 'Mecanismos para proyectos']],
 };

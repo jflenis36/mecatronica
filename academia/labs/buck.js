@@ -2,7 +2,7 @@
 import { esquema } from '../visor/esquema.js';
 const { max, min } = Math;
 export default {
-  id: 'buck', tipo: '2d', h: 1, max: 10, salto: 30, dec: 'e2', p: { t: ['Convertidor', { buck: 'Reductor (buck)', boost: 'Elevador (boost)' }, 'buck'], Vi: ['Entrada', 'V', 3, 48, 0.5, 12], D: ['Ciclo de trabajo $D$', '', 0.05, 0.9, 0.01, 0.42], f: ['Frecuencia', 'kHz', 20, 500, 10, 100], L: ['Inductor', 'µH', 2, 500, 1, 47], C: ['Capacitor', 'µF', 1, 1000, 1, 100], R: ['Carga', 'Ω', 0.5, 200, 0.5, 5], rs: ['Resistencia del interruptor', 'mΩ', 0, 300, 5, 40], vd: ['Caída del diodo', 'V', 0, 1, 0.05, 0.4] },
+  id: 'buck', tipo: '2d', h: 1, max: 10, salto: 30, dec: 'e2', p: { t: ['Convertidor', { buck: 'Reductor (buck)', boost: 'Elevador (boost)' }, 'buck'], Vi: ['Entrada', 'V', 3, 48, 0.5, 12], D: ['Ciclo de trabajo $D$', '', 0.05, 0.9, 0.01, 0.3], f: ['Frecuencia', 'kHz', 20, 500, 10, 100], L: ['Inductor', 'µH', 2, 500, 1, 47], C: ['Capacitor', 'µF', 1, 1000, 1, 100], R: ['Carga', 'Ω', 0.5, 200, 0.5, 5], rs: ['Resistencia del interruptor', 'mΩ', 0, 300, 5, 40], vd: ['Caída del diodo', 'V', 0, 1, 0.05, 0.4] },
   calc: (p) => { const T = 1 / (p.f * 1e3), Vo = p.t === 'buck' ? p.D * p.Vi : p.Vi / (1 - p.D), Io = Vo / p.R, IL = p.t === 'buck' ? Io : Io / (1 - p.D), dI = p.t === 'buck' ? ((p.Vi - Vo) * p.D * T) / (p.L * 1e-6) : (p.Vi * p.D * T) / (p.L * 1e-6), dV = p.t === 'buck' ? dI / (8 * p.C * 1e-6) * T : (Io * p.D * T) / (p.C * 1e-6); return { T, Vo, Io, IL, dI, dV, ccm: IL > dI / 2 }; },
   ini: (p, c) => ({ i: c.IL, v: c.Vo, H: [], n: 0, E: [0, 0] }), rehace: (p) => p.t + p.Vi + p.f + p.R,
   // Un paso es 1/100 de periodo de conmutación.

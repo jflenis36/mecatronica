@@ -1,25 +1,44 @@
 # Mecatrónica
 
-Simuladores 3D interactivos para estudiar mecatrónica desde primeros principios. Hay una carpeta por módulo.
+Plataforma 3D para estudiar mecatrónica desde primeros principios. Todo corre en el navegador, sin servidor ni base de datos.
 
-| Módulo | Carpeta | Estado |
-| --- | --- | --- |
-| 1. Física mecánica y estática | `modulo-1-estatica/` | Disponible |
+| Carpeta | Qué es |
+| --- | --- |
+| `manual/` | Manual en forma de libro 3D: motor base y un cartucho por capítulo |
+| `modulo-1-estatica/` | Laboratorio de estática, independiente del manual |
 
-## Módulo 1
+## Manual
+
+Disponible: módulo 1, capítulo 1 (Bases y Vectores 2D/3D), con 8 temas y un banco de 3 preguntas y 3 retos.
+
+- `motor/libro.js`: índice, páginas, pasos, solapas, banco de pruebas y progreso (`localStorage`).
+- `motor/taller.js`: mesa, libro, lámpara, cámara y etiquetas.
+- `motor/piezas.js`: pórtico, carro, riel, ancla y demás piezas.
+- `motor/pizarra.js`: flechas, cables, arcos y textos para dibujar cada paso.
+- `motor/glosario.js`: términos con definición, analogía y dibujo.
+- `cartuchos/indice.js`: los 8 módulos y sus capítulos.
+
+### Agregar un capítulo
+
+1. Copia `cartuchos/modulo1_tema1.js` y cambia `id`, `temas`, `preguntas`, `retos` y `feynman`. Cada reto lleva `generar` y `evaluar`.
+2. Regístralo en `cartuchos/indice.js`.
+3. Añade a `motor/glosario.js` los términos nuevos. En el texto se enlazan con `[[texto|clave]]`.
+4. Ejecuta `npm test`.
+
+## Laboratorio de estática
 
 Seis temas: bases, vectores, cables en equilibrio, momentos, centro de masa y fricción. Primero se estudia con lecciones 3D animadas y un glosario; después se practica con laboratorio, preguntas, retos y una explicación propia. Los laboratorios tienen un caso cotidiano, uno de proyecto personal y uno industrial.
 
 ## Uso
 
 ```sh
-npm start   # abre un servidor local; entra a /modulo-1-estatica/
-npm test    # comprueba las fórmulas
+npm start   # abre un servidor local; entra a /manual/ o /modulo-1-estatica/
+npm test    # comprueba fórmulas y cartuchos
 ```
 
 Hace falta conexión: Three.js y las fuentes se cargan desde un CDN.
 
-## Código del módulo 1
+## Código del laboratorio
 
 - `js/fisica.js`: fórmulas puras, sin gráficos. Es lo que cubren las pruebas.
 - `js/labs.js`: parámetros, escena, lecturas y retos de cada laboratorio.

@@ -1,0 +1,13 @@
+// Índice maestro. Para añadir un capítulo: crea su cartucho y pon aquí "carga". Para un módulo nuevo: añade una fila.
+export const MODULOS = [
+  { n: 1, t: 'Física Mecánica y Estática', d: 'Fuerzas, vectores, equilibrio, momentos y fricción.', caps: [
+    { id: 'm1c1', t: 'Bases y Vectores 2D/3D', carga: () => import('./modulo1_tema1.js') }, { id: 'm1c2', t: 'Cables y Poleas' }, { id: 'm1c3', t: 'Momentos' }, { id: 'm1c4', t: 'Centro de Masa' }, { id: 'm1c5', t: 'Fricción' }] },
+  { n: 2, t: 'Resistencia de Materiales y Optimización Topológica', d: 'Esfuerzo, deformación, factor de seguridad, pandeo y estructuras ligeras.', caps: [{ t: 'Esfuerzo y deformación' }, { t: 'Flexión y torsión' }, { t: 'Concentración de esfuerzos y pandeo' }, { t: 'Optimización topológica' }] },
+  { n: 3, t: 'Cinemática y Diseño de Máquinas', d: 'Mecanismos, engranajes, transmisiones, rodamientos y tolerancias.', caps: [{ t: 'Grados de libertad y eslabonamientos' }, { t: 'Engranajes' }, { t: 'Poleas y husillos' }, { t: 'Rodamientos, ajustes y sobre-restricción' }] },
+  { n: 4, t: 'CAD, FEA e Impresión 3D', d: 'Modelado paramétrico, simulación y piezas impresas funcionales.', caps: [{ t: 'CAD paramétrico' }, { t: 'Elementos finitos' }, { t: 'Diseño para impresión 3D' }, { t: 'Materiales e insertos' }] },
+  { n: 5, t: 'Electricidad y Electrónica', d: 'Leyes de circuitos, medición, soldadura y componentes.', caps: [{ t: 'Ohm y Kirchhoff' }, { t: 'Multímetro y soldadura' }, { t: 'Componentes pasivos' }, { t: 'Semiconductores' }] },
+  { n: 6, t: 'Actuadores y Potencia', d: 'Motores, drivers, electroválvulas y protección.', caps: [{ t: 'Motores DC y BLDC' }, { t: 'Servos y motores paso a paso' }, { t: 'Fuentes y picos inductivos' }] },
+  { n: 7, t: 'Sensores, PID y ESP32', d: 'Lectura de señales, protocolos, firmware y control.', caps: [{ t: 'Señales y protocolos' }, { t: 'ESP32 y firmware' }, { t: 'Lazo cerrado y PID' }] },
+  { n: 8, t: 'Automatización y PLC', d: 'Entradas y salidas industriales, contactores, variadores y Ladder.', caps: [{ t: 'Arquitectura y E/S de 24 V' }, { t: 'Contactores y variadores' }, { t: 'Programación Ladder' }] },
+];
+export const LABORATORIO = 'https://claude.ai/artifact/2SLEAjXaNyqRfExj5cbVzf';

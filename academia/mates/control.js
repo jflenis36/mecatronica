@@ -36,10 +36,11 @@ export function ackermann(A, B, ps) { const n = A.length, p = ps.reduce((q, r) =
 export function dlqr(A, B, Q, Rr, it = 5000) { let P = Q; const At = tras(A), Bt = tras(B); for (let i = 0; i < it; i++) { const BP = mul(Bt, P), K = mul(inv(suma(Rr, mul(BP, B))), mul(BP, A)), N = suma(Q, mul(mul(At, P), suma(A, mul(B, K), -1))); const d = max(...N.flatMap((f, r) => f.map((x, c) => abs(x - P[r][c])))); P = N.map((f, r) => f.map((x, c) => (x + N[c][r]) / 2)); if (d < 1e-10 * max(1, abs(P[0][0]))) break; } const BP = mul(Bt, P); return { K: mul(inv(suma(Rr, mul(BP, B))), mul(BP, A)), P }; }
 export function lqr(A, B, Q, R) { const n = A.length, h = 1e-3, D = discretiza(A, B, h); const { K, P } = dlqr(D.A, D.B, esc(Q, h), esc(R, h), 60000); return { K, P }; }
 // PID discreto con derivada filtrada sobre la medida, saturación y anti-windup por retrocálculo.
+// La integral se congela mientras el actuador está saturado y el error empujaría más hacia el límite.
 export class PID {
   constructor({ kp = 1, ki = 0, kd = 0, N = 20, min: a = -Infinity, max: b = Infinity, aw = true } = {}) { Object.assign(this, { kp, ki, kd, N, a, b, aw }); this.reinicia(); }
   reinicia() { this.i = 0; this.d = 0; this.y = null; }
-  paso(r, y, h) { const e = r - y; if (this.y === null) this.y = y; const f = this.N * h; this.d = (this.d - this.kd * this.N * (y - this.y)) / (1 + f); this.y = y; const p = this.kp * e, v = p + this.i + this.d, u = min(this.b, max(this.a, v)); this.i += this.ki * e * h; if (this.aw && v !== u) this.i += (u - v) * (this.kp ? min(1, (h * max(this.ki, 1)) / this.kp + 0.05) : 1); Object.assign(this, { p, u, e, v }); return u; }
+  paso(r, y, h) { const e = r - y; if (this.y === null) this.y = y; const f = this.N * h; this.d = (this.d - this.kd * this.N * (y - this.y)) / (1 + f); this.y = y; const p = this.kp * e, v = p + this.i + this.d, u = min(this.b, max(this.a, v)); const di = this.ki * e * h; if (!(this.aw && ((v > this.b && di > 0) || (v < this.a && di < 0)))) this.i += di; Object.assign(this, { p, u, e, v }); return u; }
 }
 // Segundo orden: relación entre amortiguamiento, sobrepaso y tiempos.
 export const seg2 = { Mp: (z) => (z < 1 ? exp((-PI * z) / sqrt(1 - z * z)) : 0), z: (M) => { const l = Math.log(M); return -l / sqrt(PI * PI + l * l); }, tp: (z, w) => PI / (w * sqrt(1 - z * z)), ts: (z, w) => 4 / (z * w) };

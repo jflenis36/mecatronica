@@ -44,9 +44,11 @@ export class Almacen {
   // Importa un respaldo. modo 'fusiona' conserva lo mejor de ambos; 'reemplaza' deja solo el archivo.
   importa(txt, modo = 'fusiona') { let o; try { o = JSON.parse(txt); } catch { throw new Error('El archivo no es un JSON válido.'); } const n = normaliza(esObj(o) && o.datos ? o.datos : o); this.d = modo === 'reemplaza' ? n : fusiona(this.d, n); this.guarda(); return this.d; }
   borra() { this.escribe(RESPALDO, JSON.stringify(this.d)); const p = this.d.pref; this.d = vacio(); this.d.pref = p; this.d.libro.importado = true; this.guarda(); }
-  // Lee lo que otra pestaña haya guardado.
-  refresca() { const t = this.lee(LLAVE); if (!t) return; try { const n = normaliza(JSON.parse(t)); if ((n.t ?? 0) > (this.d.t ?? 0)) { this.d = n; this.avisa(); } } catch { /* se conserva lo que hay en memoria */ } }
+  // Lee lo que otra pestaña haya guardado. Vierte los datos en los objetos que ya existen, porque las vistas abiertas
+  // guardan referencias a ellos. «salvo» nombra las partes que manda quien llama.
+  refresca(salvo = []) { const t = this.lee(LLAVE); if (!t) return; try { const n = normaliza(JSON.parse(t)); if ((n.t ?? 0) <= (this.d.t ?? 0)) return; for (const k in n) if (!salvo.includes(k)) this.d[k] = vierte(this.d[k], n[k]); this.avisa(); } catch { /* se conserva lo que hay en memoria */ } }
 }
+const vierte = (a, b) => { if (!esObj(a) || !esObj(b)) return b; for (const k in a) if (!(k in b)) delete a[k]; for (const k in b) a[k] = vierte(a[k], b[k]); return a; };
 const mejorItem = (a, b) => (!a ? b : !b ? a : { ...a, ...b, ok: Math.max(+a.ok || 0, +b.ok || 0) || a.ok || b.ok || 0, int: Math.max(a.int ?? 0, b.int ?? 0) });
 export function fusiona(a, b) {
   const une = (x = {}, y = {}, f) => { const r = { ...x }; for (const k in y) r[k] = k in r ? f(r[k], y[k]) : y[k]; return r; }, ultimo = (x, y) => ((y?.t ?? y?.ult ?? 0) > (x?.t ?? x?.ult ?? 0) ? y : x), texto = (x, y) => (String(y ?? '').length > String(x ?? '').length ? y : x);

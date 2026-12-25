@@ -12,6 +12,7 @@ import { LIBROS } from '../academia/contenido/bibliografia.js';
 import { MODULOS } from '../manual/cartuchos/indice.js';
 import { rico, usaKatex } from '../academia/nucleo/texto.js';
 import { indice, glosarioLibro, textoIndice, textoGlosario } from '../herramientas/indexa.mjs';
+import { docCurriculo, docLaboratorios } from '../herramientas/documenta.mjs';
 const LEC = new Map(TODAS.map((l) => [l.id, l])), RAIZ = new URL('../academia/contenido/', import.meta.url); usaKatex(katex);
 const CAPS = new Set(MODULOS.flatMap((m) => m.caps.map((c) => c.id)));
 
@@ -33,3 +34,4 @@ for (const p of PROYECTOS) test(`proyecto ${p.id}`, async () => {
   for (const q of ['Objetivo', 'Diseño', 'Modelado', 'Componentes y materiales', 'Diagramas', 'Código', 'Construcción', 'Pruebas', 'Diagnóstico', 'Resultados y documentación']) assert.ok(T.includes(q), `falta la fase ${q}`);
   for (const f of c.fases) { const h = rico(f.x); assert.ok(!/katex-error|undefined|\$\$/.test(h), f.t); assert.ok(!/\*\*/.test(h.replace(/<pre[\s\S]*?<\/pre>/g, '')), `${f.t}: negrita sin cerrar`); assert.ok(f.x.length > 300, `${f.t}: vacía`); } assert.match(JSON.stringify(c), /simulad|Simulad/); assert.match(c.fases.find((f) => f.t === 'Código').x, /TÚ/, 'el código deja decisiones al estudiante');
 });
+test('docs/curriculo.md y docs/laboratorios.md están al día (npm run indexa)', async () => { const D = new URL('../docs/', import.meta.url); assert.equal(readFileSync(new URL('curriculo.md', D), 'utf8'), await docCurriculo()); assert.equal(readFileSync(new URL('laboratorios.md', D), 'utf8'), await docLaboratorios()); });

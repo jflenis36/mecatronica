@@ -75,6 +75,16 @@ test('texto: escapa HTML y arma tablas, avisos y código', () => {
 test('el libro 3D y la academia comparten un solo almacén sin pisarse', () => {
   const s = caja(), academia = new Almacen(s), libro = new Almacen(s), prog = libro.d.libro;
   academia.d.lec['mat-algebra'] = { quiz: { mejor: 1 } }; academia.d.t = 1; academia.guarda(); // la academia guarda mientras el libro está abierto
-  prog.caps.m1c1 = { temas: { unidades: true } }; prog.total.m1c1 = 14; libro.d.t = 0; libro.refresca(); libro.d.libro = prog; libro.guarda();
+  prog.caps.m1c1 = { temas: { unidades: true } }; prog.total.m1c1 = 14; libro.d.t = 0; libro.refresca(['libro']); libro.guarda();
   const d = new Almacen(s).d; assert.ok(d.lec['mat-algebra'], 'el libro no borra lo de la academia'); assert.equal(d.libro.total.m1c1, 14); assert.ok(d.libro.caps.m1c1.temas.unidades);
+});
+
+test('texto: el párrafo que sigue a una lista no se pega a su último punto', () => {
+  assert.equal(rico('- uno\n- dos\n  sigue dos\nPárrafo.'), '<ul><li>uno</li><li>dos sigue dos</li></ul><p>Párrafo.</p>');
+});
+
+test('refrescar desde otra pestaña no deja huérfana la lección abierta', () => {
+  const s = caja(), a = new Almacen(s), b = new Almacen(s); a.d.lec['fis-newton'] = { ini: 1 }; a.d.t = 1; a.guarda(); b.refresca(); const p = a.d.lec['fis-newton'];
+  b.d.notas['fis-newton'] = 'desde la otra pestaña'; a.d.t = 0; b.guarda(); a.refresca(); assert.equal(a.d.notas['fis-newton'], 'desde la otra pestaña');
+  p.quiz = { mejor: 1, n: 1 }; a.guarda(); assert.equal(new Almacen(s).d.lec['fis-newton'].quiz.mejor, 1, 'lo que hace la vista abierta se guarda');
 });

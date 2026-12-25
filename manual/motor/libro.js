@@ -16,7 +16,7 @@ const rico = (t) => esc(t).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, a, b
 // ---- Progreso, solo en este navegador. Es el mismo almacén de la academia: respaldo, migración y exportación incluidos ----
 let caja = null; try { caja = window.localStorage; caja.getItem('x'); } catch { caja = null; }
 const A = new Almacen(caja), prog = A.d.libro;
-const guarda = () => { A.refresca(); A.d.libro = prog; A.guarda(); avisa(); }; // la academia puede estar abierta en otra pestaña
+const guarda = () => { A.refresca(['libro']); A.guarda(); avisa(); }; // la academia puede estar abierta en otra pestaña
 const avisa = () => { const t = A.avisos.pop(), n = $('#aviso'); if (!t || !n) return; n.textContent = t; n.hidden = false; setTimeout(() => { n.hidden = true; }, 9000); };
 avisa();
 const pc = (id) => { const c = ((prog.caps ??= {})[id] ??= {}); c.temas ??= {}; c.preg ??= {}; c.retos ??= {}; c.paso ??= {}; return c; };

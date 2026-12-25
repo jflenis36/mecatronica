@@ -1,11 +1,11 @@
 {
   "name": "mecatronica",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "npx serve .",
-    "indexa": "node herramientas/indexa.mjs",
+    "indexa": "node herramientas/indexa.mjs && node herramientas/documenta.mjs",
     "test": "node --test"
   }
 }

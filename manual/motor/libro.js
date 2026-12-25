@@ -4,6 +4,7 @@ import { crearPizarra } from './pizarra.js';
 import { GLOSARIO } from './glosario.js';
 import { portico, trole, pesa } from './piezas.js';
 import { MODULOS, LABORATORIO } from '../cartuchos/indice.js';
+import { Almacen } from '../../academia/nucleo/almacen.js';
 
 const $ = (s) => document.querySelector(s), app = $('#app'), hoja = $('#hoja');
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -12,15 +13,23 @@ let glosario = GLOSARIO;
 // [[término]] o [[texto|término]] abre el glosario; **texto** va en negrita.
 const rico = (t) => esc(t).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, a, b) => `<button type="button" class="ter" data-ter="${b || a}">${a}</button>`).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 
-// ---- Progreso, solo en este navegador ----
-const LLAVE = 'manual-mecatronica-v1'; let prog = {};
-try { prog = JSON.parse(localStorage.getItem(LLAVE)) || {}; } catch { /* solo en memoria */ }
-const guarda = () => { try { localStorage.setItem(LLAVE, JSON.stringify(prog)); } catch { /* solo en memoria */ } };
+// ---- Progreso, solo en este navegador. Es el mismo almacén de la academia: respaldo, migración y exportación incluidos ----
+let caja = null; try { caja = window.localStorage; caja.getItem('x'); } catch { caja = null; }
+const A = new Almacen(caja), prog = A.d.libro;
+const guarda = () => { A.refresca(['libro']); A.guarda(); avisa(); }; // la academia puede estar abierta en otra pestaña
+const avisa = () => { const t = A.avisos.pop(), n = $('#aviso'); if (!t || !n) return; n.textContent = t; n.hidden = false; setTimeout(() => { n.hidden = true; }, 9000); };
+avisa();
 const pc = (id) => { const c = ((prog.caps ??= {})[id] ??= {}); c.temas ??= {}; c.preg ??= {}; c.retos ??= {}; c.paso ??= {}; return c; };
 const cartuchos = {};
 const avanceCap = (id) => { const c = prog.caps?.[id], k = prog.total?.[id]; if (!c || !k) return 0; const n = (o) => Object.values(o || {}).filter(Boolean).length; return Math.min(1, (n(c.temas) + n(c.preg) + n(c.retos)) / k); };
 const avanceMod = (m) => m.caps.reduce((s, c) => s + (c.id ? avanceCap(c.id) : 0), 0) / m.caps.length;
 const pct = (x) => Math.floor(x * 100 + 1e-6);
+// Leer no es dominar: un capítulo queda demostrado con todas las preguntas, todos los retos y una explicación propia.
+const LARGO = 120;
+function dominio(k) { const c = prog.caps?.[k.id], n = (o) => Object.values(o || {}).filter(Boolean).length; if (!c || !(n(c.temas) + n(c.preg) + n(c.retos))) return 'Sin empezar.'; const f = []; if (n(c.temas) < k.temas.length) f.push(`leer ${k.temas.length - n(c.temas)} temas`); if (n(c.preg) < k.preguntas.length) f.push(`${k.preguntas.length - n(c.preg)} preguntas`); if (n(c.retos) < k.retos.length) f.push(`${k.retos.length - n(c.retos)} retos`); if ((c.feyn ?? '').trim().length < LARGO) f.push('tu explicación'); return f.length ? `Para demostrarlo falta: ${f.join(', ')}.` : 'Demostrado: preguntas, retos y explicación propia.'; }
+// Lecciones de la academia que amplían cada capítulo. Si el libro se publica solo, simplemente no aparecen.
+let amplia = {}; import('../../academia/contenido/curriculo.js').then(({ TODAS }) => { for (const l of TODAS) for (const c of l.libro ?? []) (amplia[c] ??= []).push(l); if (ruta.v === 'modulo' || ruta.v === 'indice') rehacer(); }).catch(() => {});
+const masHondo = (id) => (amplia[id] ? `<p class="chico">Más a fondo en la academia: ${amplia[id].map((l) => `<a href="../#/leccion/${l.id}">${l.t}</a>`).join(', ')}.</p>` : '');
 async function cargar(id) { if (cartuchos[id]) return cartuchos[id]; const cap = MODULOS.flatMap((m) => m.caps).find((c) => c.id === id && c.carga); if (!cap) return null; const c = (await cap.carga()).default; cartuchos[id] = c; glosario = { ...glosario, ...c.glosario }; (prog.total ??= {})[id] = c.temas.length + c.preguntas.length + c.retos.length; return c; }
 
 // ---- Taller ----
@@ -37,7 +46,8 @@ let ruta = { v: 'portada' }, cap = null, esce = null; // esce: { dib(K, t), t, d
 let turno = 0, cara = 0, caras = 1; // hoja visible y cuántas tiene la página actual
 const aHash = (r) => (r.v === 'tema' ? `${r.cap}-${r.tema}` : r.v === 'banco' ? `${r.cap}-banco` : r.v === 'modulo' ? `modulo-${r.n}` : r.v === 'indice' ? 'indice' : '');
 function deHash(h) { if (h === 'indice') return { v: 'indice' }; let m = h.match(/^modulo-(\d+)$/); if (m && MODULOS[m[1] - 1]) return { v: 'modulo', n: +m[1] }; m = h.match(/^(m\d+c\d+)-([\w]+)$/); return m ? (m[2] === 'banco' ? { v: 'banco', cap: m[1] } : { v: 'tema', cap: m[1], tema: m[2] }) : null; }
-const orden = (r) => (r.v === 'indice' ? 0 : r.v === 'modulo' ? r.n * 100 : r.v === 'tema' ? 100 * +r.cap[1] + 10 * +r.cap[3] - 9 + (cap?.temas.findIndex((t) => t.id === r.tema) ?? 0) : r.v === 'banco' ? 100 * +r.cap[1] + 10 * +r.cap[3] : -1);
+const lugarCap = (id) => { const [, m, c] = id.match(/^m(\d+)c(\d+)$/); return 1000 * m + 20 * c; };
+const orden = (r) => (r.v === 'indice' ? 0 : r.v === 'modulo' ? r.n * 1000 : r.v === 'tema' ? lugarCap(r.cap) - 19 + (cap?.temas.findIndex((t) => t.id === r.tema) ?? 0) : r.v === 'banco' ? lugarCap(r.cap) : -1);
 
 async function ir(r) {
   const yo = ++turno; cierraNota(); if (r.cap) { try { cap = await cargar(r.cap); } catch (e) { console.error(e); cap = null; } if (yo !== turno) return; if (!cap || (r.v === 'tema' && !cap.temas.some((t) => t.id === r.tema))) r = { v: 'indice' }; }
@@ -50,7 +60,7 @@ async function ir(r) {
   if (S) {
     S.imprimir(r.v === 'tema' ? tema().n : r.v === 'banco' ? 'Banco' : '', '');
     if (!S.abierto) { S.volar(S.lectura, 2.4); await S.abrir(); }
-    else { if (foco === 'pagina') S.volar(S.lectura, 0.9); if (atras) pagina(ini); await S.hojear(Math.max(1, Math.min(5, Math.ceil(Math.abs(o2 - o1) / 40))), atras); }
+    else { if (foco === 'pagina') S.volar(S.lectura, 0.9); if (atras) pagina(ini); await S.hojear(Math.max(1, Math.min(5, Math.ceil(Math.abs(o2 - o1) / 400))), atras); }
     if (yo !== turno) return; S.mostrarPagina(true);
   }
   pagina(ini);
@@ -105,10 +115,10 @@ const barra = (x) => `<span class="barra" role="progressbar" aria-valuenow="${pc
 const solapa = (id, rot, cuerpo) => `<div class="solapa"><button type="button" class="tapa" data-rot="${rot}" aria-expanded="false" aria-controls="s-${id}"><span>${rot}</span></button><div class="bajo" id="s-${id}" inert>${cuerpo}</div></div>`;
 const ecuaciones = (l) => `<ol class="ecs">${l.map(([a, b]) => `<li><code>${esc(a)}</code>${b ? `<span>${esc(b)}</span>` : ''}</li>`).join('')}</ol>`;
 const PAG = {
-  indice: () => `<h2>Índice maestro</h2><p>Treinta días, ocho módulos. Toca uno para pasar las hojas hasta él.</p><ol class="indice">${MODULOS.map((m) => `<li><button type="button" data-mod="${m.n}" style="--t:${COLORES[(m.n - 1) % 8]}"><i class="num">${m.n}</i><span><strong>${m.t}</strong><em>${m.d}</em></span><span class="av">${barra(avanceMod(m))}</span></button></li>`).join('')}</ol><p class="chico">El avance se guarda solo en este navegador. El libro admite módulos nuevos, como cinemática inversa o diseño de PCB.</p><button type="button" class="sec" id="cerrar">Cerrar el libro</button>`,
+  indice: () => `<h2>Índice maestro</h2><p>Treinta días, ocho módulos. Toca uno para pasar las hojas hasta él.</p><ol class="indice">${MODULOS.map((m) => `<li><button type="button" data-mod="${m.n}" style="--t:${COLORES[(m.n - 1) % 8]}"><i class="num">${m.n}</i><span><strong>${m.t}</strong><em>${m.d}</em></span><span class="av">${barra(avanceMod(m))}</span></button></li>`).join('')}</ol><p class="chico">El avance se guarda solo en este navegador, junto con el de la <a href="../">academia</a>, donde cada capítulo sigue con lecciones, laboratorios y proyectos.</p><button type="button" class="sec" id="cerrar">Cerrar el libro</button>`,
   modulo() {
     const m = MODULOS[ruta.n - 1];
-    return `<div class="cab"><p class="miga"><button type="button" data-ir="indice">Índice</button></p></div><h2>${m.n}. ${m.t}</h2><p>${m.d}</p><p class="av">${barra(avanceMod(m))}</p>${m.caps.map((c, i) => { const k = cartuchos[c.id]; return `<section class="cap"><h3>Capítulo ${i + 1}. ${c.t}</h3>${c.carga ? (k ? `<p>${k.meta}</p><p class="av">${barra(avanceCap(c.id))}</p><ol class="subs">${k.temas.map((t) => `<li><button type="button" data-tema="${t.id}" data-cap="${c.id}"><b>${t.n}</b> ${t.t}<span>${pc(c.id).temas[t.id] ? 'leído' : `${t.pasos.length} pasos`}</span></button></li>`).join('')}<li><button type="button" data-banco="${c.id}"><b>★</b> Banco de Pruebas<span>${Object.values(pc(c.id).retos).filter(Boolean).length}/3 retos</span></button></li></ol>` : fallidos.has(c.id) ? '<p>No se pudo cargar el capítulo. Revisa tu conexión y recarga la página.</p>' : '<p>Cargando…</p>') : '<p class="chico">Este capítulo todavía no está escrito.</p>'}</section>`; }).join('')}${m.n === 1 ? `<p class="chico">Para practicar más con parámetros libres, abre el <a href="${LABORATORIO}" target="_blank" rel="noopener">Laboratorio de estática</a>.</p>` : ''}`;
+    return `<div class="cab"><p class="miga"><button type="button" data-ir="indice">Índice</button></p></div><h2>${m.n}. ${m.t}</h2><p>${m.d}</p><p class="av">${barra(avanceMod(m))}</p>${m.caps.map((c, i) => { const k = cartuchos[c.id]; return `<section class="cap"><h3>Capítulo ${i + 1}. ${c.t}</h3>${c.carga ? (k ? `<p>${k.meta}</p><p class="av">${barra(avanceCap(c.id))}</p><p class="chico">${dominio(k)}</p><ol class="subs">${k.temas.map((t) => `<li><button type="button" data-tema="${t.id}" data-cap="${c.id}"><b>${t.n}</b> ${t.t}<span>${pc(c.id).temas[t.id] ? 'leído' : `${t.pasos.length} pasos`}</span></button></li>`).join('')}<li><button type="button" data-banco="${c.id}"><b>★</b> Banco de Pruebas<span>${Object.values(pc(c.id).retos).filter(Boolean).length}/3 retos</span></button></li></ol>${masHondo(c.id)}` : fallidos.has(c.id) ? '<p>No se pudo cargar el capítulo. Revisa tu conexión y recarga la página.</p>' : '<p>Cargando…</p>') : '<p class="chico">Este capítulo todavía no está escrito.</p>'}</section>`; }).join('')}${m.n === 1 ? `<p class="chico">Para practicar más con parámetros libres, abre el <a href="${LABORATORIO}" target="_blank" rel="noopener">Laboratorio de estática</a>.</p>` : ''}`;
   },
   tema() {
     const t = tema(), p = paso(), n = t.pasos.length, ult = ruta.paso === n - 1;
@@ -121,7 +131,7 @@ ${ult ? `<section class="piensa"><h3>Piensa antes de mirar</h3><p>${t.solapa.q}<
     const c = pc(cap.id), listas = cap.preguntas.filter((_, i) => c.preg[i]).length, faseB = listas === cap.preguntas.length, r = cap.retos[ruta.reto ?? 0], todo = cap.retos.every((q) => c.retos[q.id]);
     return `<div class="cab"><p class="miga"><button type="button" data-mod="${cap.modulo}">Módulo ${cap.modulo}</button><span>Capítulo ${cap.capitulo} · <b>Banco de Pruebas</b></span></p></div><section>${cap.preguntas.map((q, i) => { const s = c.preg[i]; return `<div class="preg salto" data-p="${i}"><h3>Fase A. Pregunta ${i + 1} de ${cap.preguntas.length}</h3><p>${q.q}</p>${q.o.map((o, j) => `<button type="button" data-op="${j}" ${s || errores[cap.id + i]?.has(j) ? 'disabled' : ''} class="${s && j === q.ok ? 'si' : errores[cap.id + i]?.has(j) ? 'no' : ''}">${o}</button>`).join('')}<div class="dev" role="status">${s ? `<p><b class="v">Correcto.</b> ${q.si}</p>` : errores[cap.id + i] ? `<p><b class="r">No es eso.</b> ${q.no}</p><button type="button" class="sec" data-tema="${q.tema}" data-cap="${cap.id}">Repasar ${cap.temas.find((t) => t.id === q.tema).t}</button>` : ''}</div></div>`; }).join('')}</section>
 <section id="faseB" class="salto"><h3>Fase B. Retos de ingeniería</h3>${faseB ? `<div class="niveles">${cap.retos.map((q, i) => `<button type="button" data-reto="${i}" aria-pressed="${q === r}">${q.nivel}${c.retos[q.id] ? '<small>superado</small>' : ''}</button>`).join('')}</div><h4>${r.t}</h4><p>${rico(r.texto(dato(r)))}</p><p><b>${r.pide}</b> ${/\bkg\b/.test(r.texto(dato(r))) ? 'Usa g = 9,81 m/s². ' : ''}Se acepta un error de 2 %.</p>${tablero(r)}${r.pistas.map((p, i) => solapa('p' + i, `Levantar solapa: pista ${i + 1}`, `<p>${p}</p>`)).join('')}<button type="button" class="sec" id="otros">Cambiar los datos</button>` : `<p>Se abre al responder bien las tres preguntas. Llevas ${listas} de 3.</p>`}</section>
-${todo ? `<section><h3>Para aprobar el capítulo</h3><p><b>${cap.feynman}</b> Explícaselo a alguien sin formación técnica, con tus palabras.</p><textarea id="feyn" aria-label="Tu explicación">${esc(c.feyn || '')}</textarea><button type="button" class="pri" id="copiar">Copiar para mi mentor</button><p id="copiado" role="status" class="chico">Pégala en el hilo del curso. El capítulo se aprueba allí.</p></section>` : ''}`;
+${todo ? `<section><h3>Para aprobar el capítulo</h3><p><b>${cap.feynman}</b> Explícaselo a alguien sin formación técnica, con tus palabras.</p><textarea id="feyn" aria-label="Tu explicación">${esc(c.feyn || '')}</textarea><button type="button" class="pri" id="copiar">Copiar para mi mentor</button><p id="copiado" role="status" class="chico">Pégala en el hilo del curso. El capítulo se aprueba allí.</p>${masHondo(cap.id)}</section>` : ''}`;
   },
 };
 // Reparte el contenido en hojas que caben en la página izquierda. Las listas y secciones se pueden partir; lo demás pasa entero.

@@ -1,0 +1,14 @@
+// Campo de direcciones y comparación de métodos numéricos con la solución exacta.
+import { euler, heun, rk4, integra } from '../mates/numerico.js';
+const F = { dec: ['y′ = −k·y', (k) => (t, [y]) => [-k * y], (k, y0) => (t) => y0 * Math.exp(-k * t)], log: ['y′ = k·y·(1 − y/2)', (k) => (t, [y]) => [k * y * (1 - y / 2)], (k, y0) => (t) => (y0 === 0 ? 0 : 2 / (1 + (2 / y0 - 1) * Math.exp(-k * t)))], sen: ['y′ = −k·(y − sen t)', (k) => (t, [y]) => [-k * (y - Math.sin(t))], (k, y0) => { const a = (k * k) / (1 + k * k), b = -k / (1 + k * k); return (t) => a * Math.sin(t) + b * Math.cos(t) + (y0 - b) * Math.exp(-k * t); }] };
+const M = { euler: ['Euler', euler, 1], heun: ['Heun', heun, 2], rk4: ['Runge-Kutta 4', rk4, 4] };
+export default {
+  id: 'edo', tipo: '2d', p: { f: ['Ecuación', Object.fromEntries(Object.entries(F).map(([k, v]) => [k, v[0]])), 'dec'], m: ['Método', Object.fromEntries(Object.entries(M).map(([k, v]) => [k, v[0]])), 'euler'], k: ['Constante $k$', '1/s', 0.2, 6, 0.1, 1.2], h: ['Paso $h$', 's', 0.02, 1.5, 0.02, 0.5], y0: ['Valor inicial', '', 0.1, 3, 0.1, 2.5] },
+  calc: (p) => { const T = 8, n = Math.max(1, Math.round(T / p.h)), f = F[p.f][1](p.k), ex = F[p.f][2](p.k, p.y0), N = integra(f, [p.y0], 0, n * p.h, n, M[p.m][1]).map(([t, y]) => [t, y[0]]); return { f, ex, N, e: Math.max(...N.map(([t, y]) => Math.abs(y - ex(t)))) }; },
+  pinta(g, s, p, { f, ex, N }) { g.vista(-0.3, -2.2, 8.2, 3.6); g.rejilla(1); g.ejes('t', 'y'); for (let t = 0; t <= 8; t += 0.4) for (let y = -2; y <= 3.4; y += 0.4) { const m = f(t, [y])[0], L = 0.15 / Math.hypot(1, m); g.linea([[t - L, y - L * m], [t + L, y + L * m]], 'metal', 1.3); } const E = []; for (let t = 0; t <= 8; t += 0.03) E.push([t, ex(t)]); g.linea(E, 'a', 3); g.linea(N.map(([t, y]) => [t, Math.max(-9, Math.min(9, y))]), 'b', 2.5); N.forEach(([t, y]) => Math.abs(y) < 5 && g.punto(t, y, 'b', 3.5)); g.texto(7.9, 3.35, 'azul: exacta · naranja: numérica', { al: 'right', c: 'suave', fondo: true }); },
+  toca([, y], f, s, p) { p.y0 = Math.round(Math.max(0.1, Math.min(3, y)) * 10) / 10; },
+  lee: (s, p, c) => [['Error máximo', c.e], ['Pasos', c.N.length - 1], ['k·h', p.k * p.h], ['Evaluaciones de f', (c.N.length - 1) * M[p.m][2]]],
+  graf: (s, p, c) => [{ t: 'Error en el tiempo', x: 't (s)', s: [[c.N.map(([t, y]) => [t, Math.min(1e3, Math.abs(y - c.ex(t)))]), 'error', 'b']] }],
+  eq: (s, p) => [{ euler: 'y_{n+1}=y_n+h\\,f(t_n,y_n)', heun: 'y_{n+1}=y_n+\\tfrac h2\\,(k_1+k_2)', rk4: 'y_{n+1}=y_n+\\tfrac h6\\,(k_1+2k_2+2k_3+k_4)' }[p.m]],
+  retos: [{ t: 'Vuelve inestable a Euler: que la solución numérica oscile y crezca (k·h > 2).', ok: (s, p, c) => p.m === 'euler' && c.e > 3 && p.k * p.h > 2 }, { t: 'Consigue error menor que 0,001 con menos de 60 evaluaciones de f y k ≥ 1.', ok: (s, p, c) => p.k >= 1 && c.e < 1e-3 && (c.N.length - 1) * M[p.m][2] < 60 }],
+};

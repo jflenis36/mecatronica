@@ -1,0 +1,22 @@
+// Ordenamiento y búsqueda paso a paso: cuántas operaciones cuesta cada algoritmo.
+import { azar } from '../mates/estadistica.js';
+// Cada algoritmo se ejecuta una vez y graba sus estados: [arreglo, índices activos, comparaciones, movimientos].
+export function graba(alg, a) {
+  const S = [], A = [...a]; let c = 0, m = 0; const foto = (...i) => S.push([[...A], i, c, m]), menor = (i, j) => { c++; foto(i, j); return A[i] < A[j]; }, cambia = (i, j) => { m += 2; [A[i], A[j]] = [A[j], A[i]]; foto(i, j); }; foto();
+  if (alg === 'burbuja') { for (let i = A.length - 1; i > 0; i--) { let q = false; for (let j = 0; j < i; j++) if (menor(j + 1, j)) { cambia(j, j + 1); q = true; } if (!q) break; } }
+  else if (alg === 'insercion') { for (let i = 1; i < A.length; i++) for (let j = i; j > 0 && menor(j, j - 1); j--) cambia(j, j - 1); }
+  else if (alg === 'mezcla') { const f = (a, b) => { if (b - a < 2) return; const k = (a + b) >> 1; f(a, k); f(k, b); const T = []; let i = a, j = k; while (i < k || j < b) { if (i < k && j < b) { c++; foto(i, j); } T.push(j >= b || (i < k && A[i] <= A[j]) ? A[i++] : A[j++]); } T.forEach((v, q) => { A[a + q] = v; m++; foto(a + q); }); }; f(0, A.length); }
+  else { const f = (a, b) => { if (b - a < 1) return; const p = (a + b) >> 1; if (p !== b) cambia(p, b); let k = a; for (let i = a; i < b; i++) if (menor(i, b)) { if (i !== k) cambia(i, k); k++; } if (k !== b) cambia(k, b); f(a, k - 1); f(k + 1, b); }; f(0, A.length - 1); }
+  foto(); return S;
+}
+const N = { burbuja: 'Burbuja', insercion: 'Inserción', mezcla: 'Mezcla', rapido: 'Rápido (quicksort)' }, crea = (n, o, s) => { const r = azar(s), a = Array.from({ length: n }, (_, i) => i + 1); if (o === 'inv') return a.reverse(); if (o === 'casi') { for (let k = 0; k < n / 12; k++) { const i = Math.floor(r() * (n - 1)); [a[i], a[i + 1]] = [a[i + 1], a[i]]; } return a; } for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+export default {
+  id: 'ordena', tipo: '2d', h: 0.02, p: { a: ['Algoritmo', N, 'insercion'], n: ['Cantidad de datos', '', 5, 120, 1, 40], o: ['Datos iniciales', { azar: 'Al azar', casi: 'Casi ordenados', inv: 'Al revés' }, 'azar'], s: ['Semilla', '', 1, 50, 1, 7], v: ['Pasos por cuadro', '', 1, 60, 1, 6] },
+  calc: (p) => { const a = crea(p.n, p.o, p.s); return { S: graba(p.a, a), n: p.n }; }, rehace: (p) => [p.a, p.n, p.o, p.s].join(), ini: () => ({ i: 0 }), paso(s, p, h, c) { s.i = Math.min(c.S.length - 1, s.i + p.v); }, fin: (s, p, c) => s.i >= c.S.length - 1, salto: 0.02,
+  pinta(g, s, p, c) { const [A, act] = c.S[Math.min(s.i, c.S.length - 1)], n = A.length, W = 10, w = W / n; g.vista(-0.2, -0.5, W + 0.2, 5.2); A.forEach((v, i) => g.rect(i * w + w * 0.08, 0, w * 0.84, (v / n) * 4.6, act.includes(i) ? 'b' : 'a', act.includes(i) ? 1 : 0.7)); g.texto(0, 5, N[p.a], { al: 'left', w: 700, t: 17 }); },
+  lee: (s, p, c) => { const [, , q, m] = c.S[Math.min(s.i, c.S.length - 1)], t = c.S.at(-1), lg = Math.log2(p.n); return [['Comparaciones', q, '', 0], ['Escrituras', m, '', 0], ['Total al terminar', t[2] + t[3], 'operaciones', 0], ['$n^2/2$', p.n ** 2 / 2, '', 0], ['$n\\log_2 n$', p.n * lg, '', 0], ['Con 100 veces más datos', p.a === 'burbuja' || (p.a === 'insercion' && p.o !== 'casi') ? '× 10 000' : `× ${Math.round((100 * Math.log2(100 * p.n)) / lg)}`]]; },
+  graf: (s, p) => { const X = [10, 20, 40, 60, 80, 100, 120], f = (a) => X.map((n) => { const t = graba(a, crea(n, p.o, p.s)).at(-1); return [n, t[2] + t[3]]; }); const k = p.o + p.s; if (!s.G || s.Gk !== k) { s.G = Object.keys(N).map((a) => [f(a), N[a], { burbuja: 'b', insercion: 'd', mezcla: 'c', rapido: 'a' }[a]]); s.Gk = k; } return [{ t: 'Operaciones medidas según la cantidad de datos', x: 'n', s: s.G }]; },
+  eq: () => ['O(n^2):\\ \\text{duplicar los datos cuadruplica el trabajo}', 'O(n\\log n):\\ \\text{duplicar los datos poco más que lo duplica}'],
+  retos: [{ t: 'Encuentra un caso en que inserción gane a quicksort con 60 datos o más.', ok: (s, p, c) => p.n >= 60 && p.a === 'insercion' && c.S.at(-1)[2] + c.S.at(-1)[3] < (() => { const t = graba('rapido', crea(p.n, p.o, p.s)).at(-1); return t[2] + t[3]; })() }, { t: 'Termina de ordenar 100 datos al azar con menos de 1500 operaciones.', ok: (s, p, c) => p.n >= 100 && p.o === 'azar' && s.i >= c.S.length - 1 && c.S.at(-1)[2] + c.S.at(-1)[3] < 1500 }],
+  nota: 'Las curvas no son teóricas: se miden ejecutando de verdad cada algoritmo con los mismos datos.',
+};

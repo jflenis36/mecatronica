@@ -1,67 +1,53 @@
 # Mecatrónica
 
-Plataforma 3D para estudiar mecatrónica desde primeros principios. Todo corre en el navegador, sin servidor ni base de datos.
+Academia interactiva de mecatrónica, robótica e investigación, desde álgebra hasta aprendizaje por refuerzo. Todo corre en el navegador: no hay servidor, cuentas ni base de datos, y el progreso se guarda en tu equipo.
 
-| Carpeta | Qué es |
+**Entrar:** <https://jflenis36.github.io/mecatronica/>
+
+## Qué hay
+
+| Parte | Contenido |
 | --- | --- |
-| `manual/` | Manual en forma de libro 3D: motor base y un cartucho por capítulo |
-| `modulo-1-estatica/` | Laboratorio de estática, independiente del manual |
+| Academia (`index.html` y `academia/`) | 199 lecciones en nueve etapas y diez especializaciones optativas, 115 laboratorios y seis proyectos integradores |
+| Libro 3D (`manual/`) | 30 capítulos introductorios con maquetas animadas, retos y glosario |
+| Laboratorio de estática (`modulo-1-estatica/`) | Seis temas de estática, independiente |
 
-## Manual
+Cada lección tiene la idea sin tecnicismos, teoría con derivaciones, un ejemplo resuelto, un laboratorio, ejercicios de tres niveles con números nuevos cada vez, una falla por diagnosticar, una evaluación, una explicación propia y lecturas.
 
-En línea: <https://jflenis36.github.io/mecatronica/>
+Una lección queda dominada cuando lo demuestras, no cuando la abres. Después vuelve a repaso a 1, 3, 7, 16, 35 y 90 días.
 
-| Módulo | Capítulos |
-| --- | --- |
-| 1. Estática | Vectores · Equilibrio de partículas · Momentos y apoyos · Centro de masa · Fricción |
-| 2. Resistencia de materiales | 4 capítulos |
-| 3. Máquinas | 4 capítulos |
-| 4. CAD, simulación e impresión 3D | 4 capítulos |
-| 5. Electricidad y electrónica | 4 capítulos |
-| 6. Actuadores y potencia | 3 capítulos |
-| 7. Sensores y control | 3 capítulos |
-| 8. Automatización industrial | 3 capítulos |
+## Por dónde empezar
 
-Cada capítulo trae teoría por pasos, glosario, 3 preguntas, 3 retos con datos al azar y una explicación propia. Cada paso, pregunta y reto dibuja su propia escena.
+1. Abre la academia y sigue «Continuar», o entra al mapa para ver qué depende de qué.
+2. Si un tema es nuevo, empieza por el capítulo del libro 3D que enlaza la lección.
+3. Mueve el laboratorio antes de hacer los ejercicios.
+4. Escribe la explicación propia. Es lo que más enseña.
+5. Exporta una copia desde **Cuaderno** de vez en cuando.
 
-- `motor/libro.js`: índice, reparto del texto en hojas, pasos, solapas, banco de pruebas y progreso (`localStorage`).
-- `motor/taller.js`: mesa, libro, lámpara, cámara y etiquetas. La página izquierda es HTML colocado en el plano de la hoja 3D.
-- `motor/pizarra.js`: flechas, cables, arcos, curvas, mallas, celdas y textos para dibujar cada paso.
-- `motor/figuras.js`: piezas compartidas, como engranajes, componentes electrónicos, gráficas, PLC y escaleras Ladder.
-- `motor/piezas.js`: pórtico, carro, riel, ancla y demás piezas del módulo 1.
-- `motor/util.js`: vistas de cámara, interpolación, formato de números y evaluación de retos.
-- `motor/glosario.js`: términos que comparten varios capítulos.
-- `cartuchos/`: un archivo por capítulo, con su glosario propio. `indice.js` los registra.
-
-### Agregar un capítulo
-
-1. Copia un cartucho y cambia `id`, `glosario`, `temas`, `preguntas`, `retos` y `feynman`.
-2. Cada paso lleva `dib(K, t)`, con `t` de 0 a 1. Cada pregunta lleva `esc.dib(K, t, ok)`.
-3. Cada reto lleva `generar`, `evaluar` y `dib(K, t, d, v, r)`. Si tiene respuesta única, añade `resolver`; si no, `ejemplo`.
-4. En el texto, los términos se enlazan con `[[texto|clave]]`.
-5. Regístralo en `cartuchos/indice.js` y ejecuta `npm test`.
-
-## Laboratorio de estática
-
-Seis temas: bases, vectores, cables en equilibrio, momentos, centro de masa y fricción. Primero se estudia con lecciones 3D animadas y un glosario; después se practica con laboratorio, preguntas, retos y una explicación propia. Los laboratorios tienen un caso cotidiano, uno de proyecto personal y uno industrial.
-
-## Uso
+## Uso local
 
 ```sh
-npm start   # abre un servidor local; entra a /manual/ o /modulo-1-estatica/
-npm test    # comprueba fórmulas y cartuchos
+npm start        # servidor local; abre la dirección que muestra
+npm test         # todas las pruebas, con el corredor de Node
+npm run indexa   # regenera el índice de búsqueda y las listas de docs/
 ```
 
-Hace falta conexión: Three.js y las fuentes se cargan desde un CDN.
+Requiere Node 20 o posterior. No hay dependencias que instalar ni paso de compilación. Abrir `index.html` con doble clic no sirve: los módulos ES necesitan un servidor.
 
-## Código del laboratorio
+La primera carga del 3D necesita conexión: Three.js viene de un CDN.
 
-- `js/fisica.js`: fórmulas puras, sin gráficos. Es lo que cubren las pruebas.
-- `js/labs.js`: parámetros, escena, lecturas y retos de cada laboratorio.
-- `js/escena.js`: cámara, luces, flechas y piezas 3D compartidas.
-- `js/lecciones.js`: pasos animados y glosario de cada tema.
-- `js/pizarra.js`: flechas, líneas, arcos y textos para dibujar esos pasos.
-- `js/contenido.js`: contextos y preguntas.
-- `js/app.js`: interfaz y progreso, guardado en el navegador.
+## Documentación
 
-Los modelos son didácticos: no sirven para dimensionar izajes, estructuras ni equipos reales.
+| Documento | Para qué |
+| --- | --- |
+| [Currículo](docs/curriculo.md) | Las 199 lecciones, con prerrequisitos, laboratorio y capítulo del libro |
+| [Laboratorios](docs/laboratorios.md) | Las 115 simulaciones y sus desafíos |
+| [Proyectos](docs/proyectos.md) | Los seis proyectos integradores |
+| [Arquitectura](docs/arquitectura.md) | Carpetas, reglas de dependencia, carga y memoria |
+| [Progreso](docs/progreso.md) | Dominio, estructura de `localStorage`, migraciones, exportar e importar |
+| [Ampliar](docs/ampliar.md) | Añadir materias, lecciones, simulaciones, proyectos y capítulos |
+| [Auditoría](docs/auditoria.md) | Revisión de los 30 capítulos originales y errores corregidos |
+| [Decisiones](docs/decisiones.md) | Registro de decisiones técnicas |
+| [Limitaciones](docs/limitaciones.md) | Lo que no hace y lo que no se pudo comprobar |
+
+Los modelos son didácticos: no sirven para dimensionar izajes, estructuras, funciones de seguridad ni equipos reales.

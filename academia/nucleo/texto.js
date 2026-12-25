@@ -8,7 +8,10 @@ export const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '
 export const AVISOS = { ojo: 'Cuidado', uso: 'En la práctica', val: 'Cuándo vale', aprox: 'Aproximación de ingeniería', abierto: 'Investigación abierta', dato: 'Dato establecido' };
 let tex = (t) => `<code>${esc(t)}</code>`;
 // La página entrega KaTeX; las pruebas entregan su propia versión.
-export const usaKatex = (katex) => { tex = (t, bloque) => katex.renderToString(t.replace(/(\d),(\d)/g, '$1{,}$2').replace(/−/g, '-'), { displayMode: !!bloque, throwOnError: false, output: 'htmlAndMathml', strict: 'ignore', macros: { '·': '\\TextOrMath{$\\cdot$}{\\cdot}' } }); };
+// La letra de texto de KaTeX no trae potencias ni griegas: dentro de \text{} se escriben en modo matemático.
+const EN_TEXTO = { '²': '$^2$', '³': '$^3$', 'µ': '$\\mu$', 'μ': '$\\mu$', 'σ': '$\\sigma$', 'Ω': '$\\Omega$', '°': '$^\\circ$' };
+const enTexto = (t) => t.replace(/\\text\{([^{}]*)\}/g, (_, x) => `\\text{${x.replace(/[²³µμσΩ°]/g, (c) => EN_TEXTO[c])}}`);
+export const usaKatex = (katex) => { tex = (t, bloque) => katex.renderToString(enTexto(t.replace(/(\d),(\d)/g, '$1{,}$2').replace(/−/g, '-')), { displayMode: !!bloque, throwOnError: false, output: 'htmlAndMathml', strict: 'ignore', macros: { '·': '\\TextOrMath{$\\cdot$}{\\cdot}' } }); };
 export const formula = (t, bloque) => tex(t, bloque);
 export function linea(t) {
   const P = []; const g = (h) => '\u0001' + (P.push(h) - 1) + '\u0002';
